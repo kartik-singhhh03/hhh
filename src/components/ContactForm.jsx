@@ -1,4 +1,9 @@
 import { useState } from "react";
+import { formatPhone, getApprovedBusinessValue } from "../config/business";
+import Icon from "./Icon";
+import "../pages/Contact.css";
+
+const PHONE = getApprovedBusinessValue("publicPhone");
 
 const INQUIRY_OPTIONS = [
   { value: "", label: "Select inquiry type" },
@@ -44,7 +49,9 @@ const INITIAL_VALUES = {
 };
 
 export default function ContactForm({ formId = "contactPageForm" }) {
-  const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT;
+  // A placeholder would post to this site itself, which could look like success.
+  const configured = import.meta.env.VITE_FORMSPREE_ENDPOINT ?? "";
+  const endpoint = /^https:\/\/[^/]+\/./.test(configured) ? configured : null;
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
@@ -74,13 +81,6 @@ export default function ContactForm({ formId = "contactPageForm" }) {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus("idle");
-      return;
-    }
-
-    if (!endpoint) {
-      setSubmitError(
-        "Contact form is not configured. Please email hello@holidayhomehost.ae directly.",
-      );
       return;
     }
 
@@ -117,6 +117,16 @@ export default function ContactForm({ formId = "contactPageForm" }) {
     }
   };
 
+  // Without a mailbox behind it, a form would only lose the visitor's message.
+  if (!endpoint) {
+    return (
+      <div className="contact-form-status" role="note">
+        <p>Our online form is not available at the moment. Please call us and we will be happy to help.</p>
+        <a className="btn-primary-dark" href={`tel:${PHONE}`}>Call {formatPhone(PHONE)}</a>
+      </div>
+    );
+  }
+
   if (isSuccess) {
     return (
       <div
@@ -124,9 +134,7 @@ export default function ContactForm({ formId = "contactPageForm" }) {
         role="status"
         aria-live="polite"
       >
-        <span className="material-symbols-outlined" aria-hidden="true">
-          check_circle
-        </span>
+        <Icon name="check_circle" />
         <p>
           Thank you for contacting Holiday Home Host. Our team will get back to
           you shortly.
@@ -297,9 +305,7 @@ export default function ContactForm({ formId = "contactPageForm" }) {
           aria-busy={isSubmitting}
           style={{ width: "100%", justifyContent: "center" }}
         >
-          <span className="material-symbols-outlined" aria-hidden="true">
-            {isSubmitting ? "hourglass_top" : "send"}
-          </span>
+          <Icon name={isSubmitting ? "hourglass_top" : "send"} />
           {isSubmitting ? "Sending..." : "Send Message"}
         </button>
       </div>

@@ -31,3 +31,17 @@ yarn-error.log*
 # Generated Lighthouse reports (keep docs/lighthouse/ in git if desired)
 /lh*.json
 /lighthouse-*.json
+
+# Real settings, whatever the name. Only the empty example belongs in Git.
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Pictures that must not be published: see vite.withheldAssets.mjs. They stay on this computer.
+/public/image-1.webp
+/public/image-2.webp
+/public/image-5.webp
+/public/dara-img.webp
+/public/hero.webp
+/public/hero-800.webp

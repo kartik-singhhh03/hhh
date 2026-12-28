@@ -1,89 +1,32 @@
-import { useRef } from "react";
+import Reveal from "./Reveal";
 
 /**
- * Generic reusable explore/advantage slider.
- * Props:
- *   id         – unique DOM id prefix (e.g. "explore", "marjan")
- *   label      – section-label text
- *   title      – h2 text
- *   subtitle   – section-desc text
- *   cards      – [{ tag, title, desc, image, alt, delay? }]
+ * A full-width photo with a heading, and smaller photos that overlap its edge.
+ *
+ * @param {{ id: string, title: string, subtitle: string, image: string, action?: React.ReactNode,
+ *   cards: { title: string, desc: string, image: string, alt: string }[] }} props
  */
-export default function ExploreSection({ id, label, title, subtitle, cards }) {
-  const cardsRef = useRef(null);
-
-  const scrollLeft = () =>
-    cardsRef.current?.scrollBy({ left: -380, behavior: "smooth" });
-  const scrollRight = () =>
-    cardsRef.current?.scrollBy({ left: 380, behavior: "smooth" });
-
+export default function ExploreSection({ id, title, subtitle, image, cards, action }) {
   return (
-    <section className="explore-section" id={id}>
+    <section className="explore-section" id={id} aria-labelledby={`${id}-title`}>
+      <div className="explore-wide">
+        <img src={image} alt="" loading="lazy" decoding="async" width={1600} height={1067} />
+        <div className="container">
+          <Reveal as="h2" kind="rise" className="section-title" id={`${id}-title`}>{title}</Reveal>
+          <p>{subtitle}</p>
+          {action}
+        </div>
+      </div>
       <div className="container">
-        <div
-          className="reveal"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            flexWrap: "wrap",
-            gap: "16px",
-          }}
-        >
-          <div>
-            <div className="section-label">{label}</div>
-            <h2 className="section-title">{title}</h2>
-            <p className="section-desc">{subtitle}</p>
-          </div>
-          <div className="explore-scroll-btn">
-            <button
-              className="scroll-btn"
-              id={`${id}Prev`}
-              onClick={scrollLeft}
-              aria-label="Previous"
-            >
-              <span className="material-symbols-outlined">arrow_back</span>
-            </button>
-            <button
-              className="scroll-btn"
-              id={`${id}Next`}
-              onClick={scrollRight}
-              aria-label="Next"
-            >
-              <span className="material-symbols-outlined">arrow_forward</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="explore-scroll-wrap">
-          <div
-            className="explore-cards"
-            id={`${id}Cards`}
-            ref={cardsRef}
-            style={{
-              display: "flex",
-              gap: "24px",
-              overflowX: "auto",
-              scrollbarWidth: "none",
-              paddingBottom: "20px",
-              scrollSnapType: "x mandatory",
-            }}
-          >
-            {cards.map((card, i) => (
-              <div
-                key={i}
-                className={`explore-card reveal${card.delay ? ` reveal-delay-${card.delay}` : ""}`}
-              >
-                <img src={card.image} alt={card.alt} loading="lazy" />
-                <div className="explore-card-content">
-                  <div className="explore-card-tag">{card.tag}</div>
-                  <div className="explore-card-title">{card.title}</div>
-                  <div className="explore-card-desc">{card.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul className="explore-cards">
+          {cards.map((card) => (
+            <li className="explore-card" key={card.title}>
+              <div className="explore-card-photo"><img src={card.image} alt={card.alt} loading="lazy" decoding="async" width={800} height={1000} /></div>
+              <h3>{card.title}</h3>
+              <p>{card.desc}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

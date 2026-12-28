@@ -1,0 +1,15 @@
+/* Questions and rules that open and close. */
+.accordion { max-width: 800px; border-top: 1px solid var(--border-hover); }
+.accordion-item { border-bottom: 1px solid var(--border-hover); }
+.accordion h3 button { width: 100%; min-height: 62px; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; background: none; text-align: left; font: inherit; font-size: var(--body); color: var(--text-dark); }
+.accordion h3 button:hover { color: var(--accent-text); }
+.accordion h3 button { transition: color .25s ease, padding-left .35s var(--ease); }
+@media (hover: hover) { .accordion h3 button:hover { padding-left: 8px; } }
+.accordion-sign { flex-shrink: 0; width: 24px; text-align: center; font-size: 1.6rem; font-weight: 400; line-height: 1; color: var(--accent-text); }
+.accordion-answer { padding: 0 44px 24px 0; animation: accordion-open .2s ease; }
+@keyframes accordion-open { from { opacity: 0; transform: translateY(-4px); } }
+.accordion-answer ul { margin-top: 10px; padding-left: 20px; list-style: disc; color: var(--text-body); }
+.accordion-answer .guest-links { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; }
+@media (max-width: 760px) {
+  .accordion-answer { padding-right: 0; }
+}

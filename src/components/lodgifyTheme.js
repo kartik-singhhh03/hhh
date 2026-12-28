@@ -1,74 +1,29 @@
 const BUTTON_SELECTOR =
   'button, input[type="button"], input[type="submit"], a, [role="button"]';
 
-const AED_AFTER_AMOUNT_PATTERN =
-  /From\s+([0-9][0-9,.\s]*)\s*(?:\u062F\.?\u0625|\u0625\.?\u062F|\u0644|AED)?\s*per night/gi;
+const ICON_NAME = /\bG_People\b/g;
+const DIRHAM_SIGN = /\s*\u062F\.?\u0625\.?\s*/g;
 
-const AED_BEFORE_AMOUNT_PATTERN =
-  /From\s+(?:\u062F\.?\u0625|\u0625\.?\u062F|\u0644|AED)\s*([0-9][0-9,.\s]*)\s*per night/gi;
-
-const PRICE_LINE_BEFORE_AMOUNT =
-  /^From\s+(?:\u062F\.?\u0625|\u0625\.?\u062F|\u0644|AED)\s*([0-9][0-9,.\s]*)\s*per night$/i;
-
-const PRICE_LINE_AFTER_AMOUNT =
-  /^From\s+([0-9][0-9,.\s]*)\s*(?:\u062F\.?\u0625|\u0625\.?\u062F|\u0644|AED)?\s*per night$/i;
-
-const LODGIFY_ICON_TEXT_PATTERN = /\bG_People\b/g;
-
-function normalizeLodgifyIconText(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-
-  while (walker.nextNode()) {
-    nodes.push(walker.currentNode);
-  }
-
-  nodes.forEach((node) => {
-    const nextValue = node.nodeValue?.replace(LODGIFY_ICON_TEXT_PATTERN, "").trim();
-    if (typeof nextValue === "string" && nextValue !== node.nodeValue) {
-      node.nodeValue = nextValue;
-    }
-  });
+/**
+ * Tidies one piece of the widget's text: removes a stray icon name and writes
+ * the Arabic dirham sign as "AED". Amounts are never touched, and an amount
+ * without a dirham sign never gets one: labelling it AED would be a guess.
+ */
+export function tidyWidgetText(text) {
+  return text.replace(ICON_NAME, "").replace(DIRHAM_SIGN, " AED ");
 }
 
-function normalizeAedPriceElements(root) {
-  root.querySelectorAll("p, span, div").forEach((element) => {
-    const text = element.textContent?.replace(/\s+/g, " ").trim();
-    if (!text || text.length > 80 || !text.includes("From") || !/per night/i.test(text)) {
-      return;
-    }
-
-    const beforeMatch = text.match(PRICE_LINE_BEFORE_AMOUNT);
-    const afterMatch = text.match(PRICE_LINE_AFTER_AMOUNT);
-    const amount = beforeMatch?.[1] ?? afterMatch?.[1];
-
-    if (amount && /[\u062F\u0625]|\u0644/.test(text)) {
-      element.textContent = `From AED ${amount.trim()} per night`;
-    }
-  });
-}
-
-function normalizeAedPriceText(root) {
+/*
+ * Only changes text nodes in place. Replacing whole elements would cut them off
+ * from the widget, which could then leave an old price on the screen.
+ */
+function tidyWidgetTexts(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-
   while (walker.nextNode()) {
-    nodes.push(walker.currentNode);
+    const node = walker.currentNode;
+    const next = tidyWidgetText(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
   }
-
-  nodes.forEach((node) => {
-    const nextValue = node.nodeValue
-      ?.replace(AED_BEFORE_AMOUNT_PATTERN, (_, amount) => {
-        return `From AED ${amount.trim()} per night`;
-      })
-      .replace(AED_AFTER_AMOUNT_PATTERN, (_, amount) => {
-        return `From AED ${amount.trim()} per night`;
-      });
-
-    if (nextValue && nextValue !== node.nodeValue) {
-      node.nodeValue = nextValue;
-    }
-  });
 }
 
 function themeWidgetButtons(root) {
@@ -91,10 +46,8 @@ export function polishLodgifyWidget(rootId) {
   if (!root) return () => {};
 
   const applyTheme = () => {
-    normalizeLodgifyIconText(root);
+    tidyWidgetTexts(root);
     themeWidgetButtons(root);
-    normalizeAedPriceElements(root);
-    normalizeAedPriceText(root);
   };
 
   applyTheme();

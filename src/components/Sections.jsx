@@ -1,27 +1,22 @@
 import Marquee from "./Marquee";
-import Trust from "./Trust";
 import Property from "./Property";
-import LodgifyBookingBox from "./LodgifyBookingBox";
+import { HowToBook } from "./GuestPage";
 import Experience from "./Experience";
-import Amenities from "./Amenities";
+import OwnerCta from "./OwnerCta";
 import Gallery from "./Gallery";
 import Explore from "./Explore";
-import Reviews from "./Reviews";
-import OwnerCta from "./OwnerCta";
 import Contact from "./Contact";
 
+/** Marquee, who we are, homes, impressions, booking, the place, owners, one last choice. */
 export default function Sections() {
   return (
     <>
       <Marquee />
-      <Trust />
-      <Property />
-      <LodgifyBookingBox />
       <Experience />
-      <Amenities />
+      <Property />
       <Gallery />
+      <HowToBook photo />
       <Explore />
-      <Reviews />
       <OwnerCta />
       <Contact />
     </>

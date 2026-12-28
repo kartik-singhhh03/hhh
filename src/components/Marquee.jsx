@@ -1,24 +1,12 @@
+import Loop from "./Loop";
+import Wave from "./Wave";
+
+const PHRASES = ["Holiday homes", "Coastal living", "Ras Al Khaimah", "Thoughtful property management", "Exceptional stays"];
+
 export default function Marquee() {
   return (
-    <div className="marquee-section" aria-hidden="true">
-      <div className="marquee-track">
-        <div className="marquee-item"><span className="dot"></span>Premium Rental Management</div>
-        <div className="marquee-item"><span className="dot"></span>Ras Al Khaimah, UAE</div>
-        <div className="marquee-item"><span className="dot"></span>Dynamic Pricing Strategy</div>
-        <div className="marquee-item"><span className="dot"></span>5-Star Guest Experience</div>
-        <div className="marquee-item"><span className="dot"></span>20+ Years Hospitality Expertise</div>
-        <div className="marquee-item"><span className="dot"></span>24/7 Guest Support</div>
-        <div className="marquee-item"><span className="dot"></span>Airbnb · Booking.com · Expedia · VRBO</div>
-        <div className="marquee-item"><span className="dot"></span>Maximised Owner Returns</div>
-        <div className="marquee-item"><span className="dot"></span>Premium Rental Management</div>
-        <div className="marquee-item"><span className="dot"></span>Ras Al Khaimah, UAE</div>
-        <div className="marquee-item"><span className="dot"></span>Dynamic Pricing Strategy</div>
-        <div className="marquee-item"><span className="dot"></span>5-Star Guest Experience</div>
-        <div className="marquee-item"><span className="dot"></span>20+ Years Hospitality Expertise</div>
-        <div className="marquee-item"><span className="dot"></span>24/7 Guest Support</div>
-        <div className="marquee-item"><span className="dot"></span>Airbnb · Booking.com · Expedia · VRBO</div>
-        <div className="marquee-item"><span className="dot"></span>Maximised Owner Returns</div>
-      </div>
-    </div>
+    <Loop className="marquee" seconds={92}>
+      {[...PHRASES, ...PHRASES].map((phrase, i) => <span className={`marquee-item${phrase.length > 20 ? " marquee-item--long" : ""}`} key={i}>{phrase}<Wave /></span>)}
+    </Loop>
   );
 }

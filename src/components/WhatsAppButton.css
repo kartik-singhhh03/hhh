@@ -1,0 +1,41 @@
+/* Floating WhatsApp button. #128C7E is WhatsApp's own dark green: the white mark on it has a contrast of 4.1:1. */
+.whatsapp {
+  --size: 58px;
+  position: fixed; right: calc(clamp(16px, 2vw, 32px) + env(safe-area-inset-right)); bottom: calc(clamp(16px, 2vw, 32px) + env(safe-area-inset-bottom)); z-index: 800;
+  width: var(--size); height: var(--size); pointer-events: none; transition: bottom .35s var(--ease);
+}
+.whatsapp a {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto;
+  color: var(--white); background: #128C7E; border: 2px solid var(--white); border-radius: 50%; box-shadow: var(--shadow-md);
+  transition: background-color .25s ease, transform .35s var(--ease), opacity .25s ease, visibility .25s;
+}
+.whatsapp .icon { font-size: 30px; }
+.whatsapp a:active { transform: scale(.94); }
+.whatsapp a:focus-visible { outline: 3px solid var(--text-dark); outline-offset: 3px; }
+.whatsapp--aside a { opacity: 0; visibility: hidden; transform: scale(.7); }
+
+/* The words slide out for a mouse. Touch screens show the mark alone. */
+.whatsapp-label {
+  position: absolute; right: calc(100% + 12px); padding: 9px 16px; font-family: var(--font-ui); font-size: var(--small); font-weight: 600; line-height: 1.3; white-space: nowrap;
+  color: var(--text-dark); background: var(--white); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity .25s ease, transform .35s var(--ease);
+}
+.whatsapp a:focus-visible .whatsapp-label { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .whatsapp a:hover { background: #0F766B; transform: translateY(-3px); }
+  .whatsapp a:hover .whatsapp-label { opacity: 1; transform: none; }
+}
+
+/* It arrives after the page, and its halo spreads three times. Then it stays quiet. */
+.motion .whatsapp { animation: whatsapp-in .7s 1.4s var(--ease) backwards; }
+.motion .whatsapp a::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 50%; border: 2px solid #128C7E; opacity: 0; animation: whatsapp-halo 2.6s 2.4s ease-out 3; pointer-events: none; }
+@keyframes whatsapp-in { from { opacity: 0; transform: translateY(16px) scale(.8); } }
+@keyframes whatsapp-halo { from { opacity: .7; transform: none; } 70%, to { opacity: 0; transform: scale(1.6); } }
+
+@media (max-width: 760px) {
+  .whatsapp { --size: 54px; }
+  /* Above the price bar of a property page, and back down when the bar leaves. */
+  .hhh-fw:has(.pd-mobile-bar) .whatsapp { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+/* Out of the way of the on-screen keyboard. */
+@media (pointer: coarse) { .hhh-fw:has(:is(input:not([type="checkbox"]), textarea, select):focus) .whatsapp { display: none; } }
+@media print { .whatsapp { display: none; } }

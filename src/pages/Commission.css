@@ -93,7 +93,7 @@
   display: flex; align-items: center; justify-content: center;
   margin-bottom: 20px;
 }
-.included-card-icon .material-symbols-outlined { font-size: 26px; color: var(--primary-dark); }
+.included-card-icon .icon { font-size: 26px; color: var(--primary-dark); }
 .included-card h3 {
   font-family: var(--font-ui);
   font-size: .92rem;
@@ -166,7 +166,7 @@
   border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
 }
-.value-prop-icon .material-symbols-outlined { font-size: 22px; color: var(--text-dark); }
+.value-prop-icon .icon { font-size: 22px; color: var(--text-dark); }
 .value-prop h4 {
   font-family: var(--font-ui);
   font-size: .9rem;

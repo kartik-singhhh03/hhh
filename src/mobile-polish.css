@@ -4,156 +4,6 @@
    ============================================================ */
 
 @media (max-width: 900px) {
-  /* Issue 1 — experience brand image: flexible container, no crop */
-  .experience-wrap {
-    align-items: start;
-  }
-
-  .experience-section {
-    overflow: visible;
-  }
-
-  .experience-image {
-    width: 100%;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .experience-image img {
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    object-fit: unset !important;
-    display: block;
-  }
-
-  .experience-accent {
-    display: none;
-  }
-
-  /* Featured Property — mobile/tablet card hierarchy */
-  .property-wrap {
-    gap: 14px;
-    align-items: start;
-  }
-
-  .property-section .property-wrap + .property-wrap {
-    margin-top: 48px;
-  }
-
-  .property-info {
-    margin-top: 0;
-    padding-top: 0;
-  }
-
-  .property-info-label {
-    display: none;
-  }
-
-  .property-title--desktop {
-    display: none;
-  }
-
-  .property-title--mobile {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 14px;
-    margin-bottom: 10px;
-  }
-
-  .property-title-main {
-    font-family: var(--font-serif);
-    font-size: clamp(1.7rem, 5vw, 2.2rem);
-    font-weight: 700;
-    line-height: 1.15;
-    color: #92b7d1;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-  }
-
-  .property-title-sub {
-    font-family: var(--font-ui);
-    font-size: 0.92rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--primary-dark);
-    letter-spacing: 0.02em;
-  }
-
-  .property-location {
-    margin-bottom: 20px;
-  }
-
-  .property-badge--desktop {
-    display: none;
-  }
-
-  .property-badge--mobile {
-    display: inline-flex;
-    position: absolute;
-    top: 54px;
-    left: 20px;
-    z-index: 2;
-  }
-
-  .property-image-wrap:not(:has(.property-area-label)) .property-badge--mobile {
-    top: 20px;
-  }
-
-  .property-area-label {
-    display: block;
-    position: absolute;
-    top: 18px;
-    left: 20px;
-    z-index: 2;
-    font-family: var(--font-serif);
-    font-size: clamp(1.45rem, 4.2vw, 1.85rem);
-    font-weight: 700;
-    color: #fff;
-    text-shadow: 0 2px 16px rgba(28, 50, 64, 0.45);
-    line-height: 1.1;
-  }
-
-  .property-residence-overlay {
-    display: block;
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    z-index: 2;
-    max-width: calc(100% - 148px);
-    font-family: var(--font-ui);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.92);
-    text-shadow: 0 1px 10px rgba(28, 50, 64, 0.5);
-    line-height: 1.35;
-  }
-
-  .property-image-wrap::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(28, 50, 64, 0.22) 0%,
-      transparent 38%,
-      transparent 55%,
-      rgba(28, 50, 64, 0.38) 100%
-    );
-  }
-
-  .property-price-tag {
-    z-index: 2;
-  }
-
   /* Issue 3 — single-column reviews on tablet and mobile */
   .reviews-track {
     flex-direction: column;
@@ -170,103 +20,9 @@
 }
 
 @media (max-width: 768px) {
-  /* Issue 6 — section spacing */
-  .experience-section,
-  .amenities-section,
-  .gallery-section,
-  .explore-section,
-  .reviews-section,
-  .owner-cta-section,
-  .contact-section,
-  .property-section,
-  .trust-section,
-  .lodgify-search-section,
-  .lodgify-booking-section,
-  .marquee-section {
-    padding-top: 56px;
-    padding-bottom: 56px;
-  }
-
   .reviews-slider {
     margin-top: 36px;
     padding: 0;
-  }
-
-  .amenities-grid,
-  .gallery-grid,
-  .trust-grid {
-    margin-top: 36px;
-  }
-
-  /* Issue 7 — typography scaling (mobile only) */
-  .section-title {
-    font-size: clamp(1.75rem, 5vw, 2.4rem);
-  }
-
-  .experience-content h2,
-  .owner-cta-content h2 {
-    font-size: clamp(1.75rem, 5vw, 2.2rem);
-  }
-
-  .hero-title {
-    font-size: clamp(2rem, 6vw, 2.75rem);
-  }
-
-  .experience-content p,
-  .section-desc,
-  .owner-cta-content p {
-    font-size: clamp(1rem, 2vw, 1.05rem);
-  }
-
-  /* Issue 1 — reinforce flexible image on small phones */
-  .experience-image {
-    overflow: visible;
-  }
-
-  .experience-image img {
-    height: auto !important;
-    max-height: none !important;
-  }
-
-  .experience-wrap {
-    align-items: start;
-    gap: 32px;
-  }
-
-  .experience-content {
-    padding: 0;
-  }
-
-  /* Issue 2 — compact service cards (Amenities / Our Services) */
-  .amenities-grid {
-    gap: 12px;
-  }
-
-  .amenity-card {
-    padding: 14px 10px;
-    min-height: 120px;
-    max-height: 150px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .amenity-icon-wrap {
-    width: 38px;
-    height: 38px;
-    margin-bottom: 10px;
-    border-radius: 12px;
-  }
-
-  .amenity-icon-wrap .material-symbols-outlined {
-    font-size: 18px;
-  }
-
-  .amenity-card h3 {
-    font-size: 0.78rem;
-    line-height: 1.35;
-    margin: 0;
   }
 
   /* Issue 3 — testimonial cards */
@@ -301,7 +57,7 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--primary-dark);
+    color: var(--accent-text);
     cursor: pointer;
     min-height: 44px;
     display: inline-flex;
@@ -325,90 +81,6 @@
 
   .review-country {
     font-size: 0.72rem;
-  }
-
-  /* Issue 4 — footer accordion */
-  .footer-top {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding-bottom: 32px;
-  }
-
-  .footer-brand {
-    text-align: center;
-  }
-
-  .footer-brand p {
-    max-width: none;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .footer-social {
-    justify-content: center;
-    margin-top: 16px;
-  }
-
-  .footer-logo-img {
-    width: 96px;
-    height: 96px;
-    margin: 0 auto;
-    display: block;
-  }
-
-  .footer-col {
-    border-top: 1px solid rgba(144, 203, 220, 0.24);
-    padding-top: 4px;
-  }
-
-  .footer-col-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 0;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    color: inherit;
-  }
-
-  .footer-col-toggle h4 {
-    margin: 0;
-    pointer-events: none;
-  }
-
-  .footer-col-chevron {
-    display: inline-flex;
-    color: var(--primary-dark);
-    transition: transform 0.25s ease;
-  }
-
-  .footer-col.is-open .footer-col-chevron {
-    transform: rotate(180deg);
-  }
-
-  .footer-col ul {
-    display: none;
-    padding-bottom: 8px;
-  }
-
-  .footer-col.is-open ul {
-    display: block;
-  }
-
-  .footer-col ul li {
-    margin-bottom: 8px;
-  }
-
-  .footer {
-    padding: 40px 16px;
-  }
-
-  .footer .container {
-    padding: 28px 20px 24px;
   }
 
   /* Issue 5 — booking widget stack */
@@ -469,43 +141,6 @@
     overflow: hidden;
   }
 
-  /* Inner pages — section spacing */
-  .story-section,
-  .mission-section,
-  .team-section,
-  .values-section,
-  .location-section,
-  .about-reviews,
-  .about-cta,
-  .included-section,
-  .comparison-section,
-  .value-props-section,
-  .platforms-section,
-  .onboarding-section,
-  .gp-cta-section {
-    padding-top: 56px;
-    padding-bottom: 56px;
-  }
-
-  /* Inner pages — benefit cards compact */
-  .benefit-card {
-    padding: 24px 20px;
-  }
-
-  .benefit-icon {
-    margin-bottom: 12px;
-  }
-
-  .page-hero {
-    min-height: 320px;
-    height: auto;
-    padding-bottom: 40px;
-  }
-
-  .page-hero h1 {
-    font-size: clamp(1.75rem, 5vw, 2.4rem);
-  }
-
   /* Prevent horizontal scroll */
   .hhh-fw,
   .container,
@@ -514,65 +149,9 @@
     max-width: 100%;
   }
 
-  section:not(.experience-section) {
+  section {
     overflow-x: clip;
     max-width: 100%;
   }
 }
 
-/* Issue 2 — 2-column services on larger phones */
-@media (min-width: 390px) and (max-width: 768px) {
-  .amenities-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 389px) {
-  .amenities-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .amenity-card {
-    max-height: none;
-    min-height: 110px;
-  }
-}
-
-/* Desktop footer — accordion controls hidden, panels always open */
-@media (min-width: 769px) {
-  .footer-col-toggle {
-    display: block;
-    width: 100%;
-    padding: 0;
-    margin: 0 0 20px;
-    background: none;
-    border: none;
-    cursor: default;
-    pointer-events: none;
-    text-align: left;
-  }
-
-  .footer-col-toggle h4 {
-    margin-bottom: 0;
-  }
-
-  .footer-col-chevron {
-    display: none;
-  }
-
-  .footer-col ul {
-    display: block !important;
-  }
-}
-
-/* Tablet adjustments (768px) */
-@media (max-width: 768px) and (min-width: 601px) {
-  .footer-top {
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 20px;
-  }
-
-  .footer-brand {
-    grid-column: 1 / -1;
-  }
-}

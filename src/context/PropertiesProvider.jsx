@@ -1,60 +1,40 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { featuredProperties as staticFallbackProperties } from "../data/featuredProperties";
-import { fetchPropertiesFromApi, getPropertyByLodgifyId } from "../lib/propertiesApi";
+import { createContext, useContext, useMemo } from "react";
+import { presentProperty } from "../lib/presentProperty";
+import { isPropertyId, propertyListPath, propertyPath } from "../lib/propertiesApi";
+import { usePropertyResource } from "../lib/usePropertyResource";
 
-const PropertiesContext = createContext({
-  properties: staticFallbackProperties,
-  loading: true,
-  source: "fallback",
-  getByLodgifyId: () => null,
-});
+const EMPTY = [];
+const PropertiesContext = createContext({ status: "loading", properties: EMPTY, stale: false, reload() {} });
 
+/** Loads the property list once and shares it with the whole site. */
 export function PropertiesProvider({ children }) {
-  const [properties, setProperties] = useState(staticFallbackProperties);
-  const [loading, setLoading] = useState(false);
-  const [source, setSource] = useState("fallback");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = () => {
-      fetchPropertiesFromApi().then((result) => {
-        if (cancelled) return;
-        setProperties(result.properties);
-        setSource(result.source);
-        setLoading(false);
-      });
-    };
-
-    const idleHandle = window.requestIdleCallback
-      ? window.requestIdleCallback(load, { timeout: 2500 })
-      : window.setTimeout(load, 2500);
-
-    return () => {
-      cancelled = true;
-      if (window.requestIdleCallback) {
-        window.cancelIdleCallback(idleHandle);
-      } else {
-        window.clearTimeout(idleHandle);
-      }
-    };
-  }, []);
-
+  const { status, data, reload } = usePropertyResource(propertyListPath());
   const value = useMemo(
-    () => ({
-      properties,
-      loading,
-      source,
-      getByLodgifyId: (lodgifyId) => getPropertyByLodgifyId(properties, lodgifyId),
-    }),
-    [properties, loading, source],
+    () => ({ status, properties: data?.properties.map(presentProperty) ?? EMPTY, stale: Boolean(data?.stale), reload }),
+    [status, data, reload],
   );
-
-  return (
-    <PropertiesContext.Provider value={value}>{children}</PropertiesContext.Provider>
-  );
+  return <PropertiesContext.Provider value={value}>{children}</PropertiesContext.Provider>;
 }
 
+/** Every active property. `status` is "loading", "ready" or "error". */
 export function useProperties() {
   return useContext(PropertiesContext);
+}
+
+/**
+ * One property by ID. `status` can also be "notFound".
+ * The shared list fills the page at once while the full details load.
+ */
+export function useProperty(id) {
+  const valid = isPropertyId(id);
+  const { properties } = useProperties();
+  const { status, data, error, reload } = usePropertyResource(valid ? propertyPath(id) : null);
+
+  const property = useMemo(() => (data ? presentProperty(data.property) : null), [data]);
+
+  if (!valid || error?.notFound) return { status: "notFound", property: null, stale: false, reload };
+  if (data) return { status: "ready", property, stale: Boolean(data.stale), reload };
+  const listed = properties.find((item) => String(item.id) === String(id));
+  if (listed) return { status: "ready", property: listed, stale: false, reload };
+  return { status, property: null, stale: false, reload };
 }

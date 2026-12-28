@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { lodgifyApiMiddleware } from "./vite.lodgifyApi.mjs";
+import { withheldAssets } from "./vite.withheldAssets.mjs";
 
 const reactRoutes = new Set([
   "/",
@@ -45,7 +46,7 @@ function spaRouteFallback() {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [lodgifyApiMiddleware(), spaRouteFallback(), react()],
+  plugins: [lodgifyApiMiddleware(), spaRouteFallback(), react(), withheldAssets()],
 
   build: {
     target: "esnext",

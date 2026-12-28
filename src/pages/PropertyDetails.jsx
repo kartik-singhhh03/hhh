@@ -1,548 +1,328 @@
-import { useMemo, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { useProperties } from "../context/PropertiesProvider";
-import { sanitizePropertyHtml } from "../lib/sanitizeHtml";
-import MarjanIslandAdvantage from "../components/MarjanIslandAdvantage";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useSearchParams, Link } from "react-router-dom";
+import Accordion from "../components/Accordion";
+import Icon from "../components/Icon";
+import Lightbox from "../components/Lightbox";
+import Photo from "../components/Photo";
+import { PropertyAmenities, PropertyRooms } from "../components/PropertySections";
+import { PhotoMissing, PriceLabel, PropertiesError, StaleNote } from "../components/PropertyStates";
+import Reveal from "../components/Reveal";
+import StayQuote from "../components/StayQuote";
+import Wave from "../components/Wave";
+import { getContactDetails } from "../config/business";
+import { contactLink } from "../content/enquiryLinks";
+import { useProperty } from "../context/PropertiesProvider";
+import { formatTime, propertyFacts, propertyHighlights, publicTitle } from "../lib/propertyDisplay";
+import { applySeo, buildMissingPropertySeo, buildPropertySeo } from "../lib/seo";
+import { findSearchProblems, readSearch } from "../lib/staySearch";
 import "./PropertyDetails.css";
 
-/* ──────────────────────────────────────────────
-   AMENITY GROUP config: key → { label, icon }
-────────────────────────────────────────────── */
-const AMENITY_GROUPS = {
-  poolSpa:          { label: "Pool & Spa",        icon: "pool" },
-  locationFeatures: { label: "Location",           icon: "location_on" },
-  kitchen:          { label: "Kitchen & Dining",   icon: "soup_kitchen" },
-  bathroom:         { label: "Bathroom & Laundry", icon: "shower" },
-  heatingCooling:   { label: "Heating & Cooling",  icon: "ac_unit" },
-  entertainment:    { label: "Entertainment",      icon: "tv" },
-  internet:         { label: "Internet",           icon: "wifi" },
-  safety:           { label: "Home Safety",        icon: "security" },
-  policies:         { label: "Policies",           icon: "gavel" },
-  parking:          { label: "Parking",            icon: "local_parking" },
-};
-
-/* ──────────────────────────────────────────────
-   LIGHTBOX component
-────────────────────────────────────────────── */
-function Lightbox({ images, activeIndex, onClose, onPrev, onNext }) {
-  if (activeIndex === null) return null;
-  return (
-    <div className="pd-lightbox active" onClick={onClose}>
-      <button
-        className="pd-lb-close"
-        onClick={onClose}
-        aria-label="Close lightbox"
-      >
-        <span className="material-symbols-outlined">close</span>
-      </button>
-      <button
-        className="pd-lb-nav pd-lb-prev"
-        onClick={(e) => { e.stopPropagation(); onPrev(); }}
-        aria-label="Previous image"
-      >
-        <span className="material-symbols-outlined">chevron_left</span>
-      </button>
-      <img
-        src={images[activeIndex]}
-        alt={`Property photo ${activeIndex + 1}`}
-        onClick={(e) => e.stopPropagation()}
-      />
-      <button
-        className="pd-lb-nav pd-lb-next"
-        onClick={(e) => { e.stopPropagation(); onNext(); }}
-        aria-label="Next image"
-      >
-        <span className="material-symbols-outlined">chevron_right</span>
-      </button>
-      <div className="pd-lb-counter">
-        {activeIndex + 1} / {images.length}
-      </div>
-    </div>
-  );
-}
+const BEFORE_YOU_BOOK = [
+  { to: "/guest-faq", icon: "help", label: "Guest FAQ", text: "Booking, arrival and your stay" },
+  { to: "/booking-terms", icon: "description", label: "Booking terms", text: "Where to find the terms of your stay" },
+  { to: "/security-deposit", icon: "shield", label: "Security deposit", text: "How you learn about any requirement" },
+  { to: "/explore-rak", icon: "explore", label: "Explore Ras Al Khaimah", text: "Places to visit during your stay" },
+];
 
 /* ──────────────────────────────────────────────
    MAIN PAGE
 ────────────────────────────────────────────── */
 export default function PropertyDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { getByLodgifyId, loading } = useProperties();
-  const property = getByLodgifyId(id);
+  const { status, property, stale, reload } = useProperty(id);
 
-  const [lbIndex, setLbIndex] = useState(null);
+  useEffect(() => {
+    if (property) applySeo(buildPropertySeo(property));
+    else applySeo(buildMissingPropertySeo(status === "notFound"));
+  }, [property, status]);
 
-  const sanitizedDescriptionHtml = useMemo(() => {
-    if (!property?.fullData?.descriptionIsHtml) return "";
-    return sanitizePropertyHtml(property.fullData.description);
-  }, [property]);
+  if (property) return <PropertyView key={property.id} property={property} stale={stale} />;
 
-  if (loading && !property) {
+  if (status === "loading") {
     return (
-      <div
-        className="pd-page pd-page--loading"
-        aria-busy="true"
-        aria-live="polite"
-      />
+      <div className="pd-page pd-page--loading" role="status" aria-busy="true" aria-label="Loading property">
+        <div className="container">
+          <div className="property-skeleton property-skeleton--gallery" style={{ marginBottom: 32 }} />
+          <div className="property-skeleton property-skeleton--title" />
+          <div className="property-skeleton property-skeleton--facts" />
+          <div className="property-skeleton property-skeleton--line" />
+          <div className="property-skeleton property-skeleton--line" />
+        </div>
+      </div>
     );
   }
 
-  if (!property) {
-    return (
-      <div className="pd-page">
-        <div className="container">
+  return (
+    <main className="pd-page">
+      <div className="container">
+        {status === "notFound" ? (
           <div className="pd-not-found">
-            <span className="material-symbols-outlined">search_off</span>
-            <h2>Property Not Found</h2>
-            <p>We couldn't find the property you were looking for.</p>
-            <Link to="/" className="btn-primary-dark" style={{ marginTop: "8px" }}>
-              <span className="material-symbols-outlined">home</span>
+            <h1>Property Not Found</h1>
+            <p>We couldn&apos;t find the property you were looking for.</p>
+            <Link to="/" className="btn-primary-dark">
               Back to Home
             </Link>
           </div>
-        </div>
+        ) : (
+          <PropertiesError onRetry={reload} />
+        )}
       </div>
-    );
-  }
+    </main>
+  );
+}
 
-  const { fullData } = property;
-  const images = fullData.images;
-  const thumbImages = images.slice(1, 5); // up to 4 thumbnails
+const GALLERY_SIZE = 4; // one large photo and three smaller ones; phones can swipe through all
 
-  const openLightbox = (i) => setLbIndex(i);
-  const closeLightbox = () => setLbIndex(null);
-  const prevImage = () => setLbIndex((i) => (i - 1 + images.length) % images.length);
-  const nextImage = () => setLbIndex((i) => (i + 1) % images.length);
+/** Photos. Wide screens show an arrangement of four, phones a row to swipe. */
+function PropertyGallery({ property, onOpen }) {
+  const [current, setCurrent] = useState(0);
+  const { photos } = property;
+  if (photos.length === 0) return <div className="pd-photo-missing-wrap"><PhotoMissing /></div>;
 
-  const handleCheckAvailability = (e) => {
-    e.preventDefault();
-    navigate("/#lodgify-booking");
+  const onScroll = ({ currentTarget: row }) => {
+    const step = row.querySelector(".pd-hero-img").offsetWidth + 8;
+    setCurrent(Math.min(photos.length - 1, Math.round(row.scrollLeft / step)));
   };
+  const count = Math.min(photos.length, GALLERY_SIZE) - 1;
+  return (
+    <div className="pd-gallery-frame">
+      <div className={`pd-gallery-inner${count === 0 ? " pd-gallery-inner--single" : ""}`} onScroll={onScroll}>
+        <Reveal className="pd-gallery-main">
+          <button type="button" className="pd-hero-img" onClick={() => onOpen(0)} aria-label="Open photo 1">
+            <Photo property={property} index={0} sizes="(max-width: 760px) 92vw, 760px" eager />
+          </button>
+        </Reveal>
+        {count > 0 ? (
+          <div className="pd-thumbs" data-count={count}>
+            {photos.slice(1).map((photo, i) => (
+              <button type="button" className={`pd-thumb${i + 1 < GALLERY_SIZE ? "" : " pd-thumb--more"}`} key={photo.url} onClick={() => onOpen(i + 1)} aria-label={`Open photo ${i + 2}`}>
+                <Photo property={property} index={i + 1} sizes={i === 0 ? "(max-width: 760px) 92vw, 500px" : "(max-width: 760px) 92vw, 250px"} />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      {photos.length > 1 ? (
+        <>
+          <span className="pd-gallery-count" aria-hidden="true">{current + 1} / {photos.length}</span>
+          <button type="button" className="pd-all-photos" onClick={() => onOpen(0)}>
+            <Icon name="photo_library" />
+            All {photos.length} photos
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
 
-  const handleContactHost = (e) => {
-    e.preventDefault();
-    navigate("/contact");
+function PropertyView({ property, stale }) {
+  const [params] = useSearchParams();
+  const search = readSearch(params); // from /search; dates that cannot be right are ignored
+  const chosen = Object.keys(findSearchProblems(search)).length === 0 ? search : null;
+  const [openPhoto, setOpenPhoto] = useState(null);
+  const panel = useRef(null);
+  const [panelSeen, setPanelSeen] = useState(false);
+
+  // On phones a bar offers the calendar until the booking panel is on screen or passed.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setPanelSeen(entry.isIntersecting || entry.boundingClientRect.top < 0));
+    observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const { photos, houseRuleGroups } = property;
+  const title = publicTitle(property);
+  const highlights = propertyHighlights(property);
+  const checkIn = formatTime(property.checkInTime);
+  const checkOut = formatTime(property.checkOutTime);
+  const stats = [
+    ...propertyFacts(property),
+    checkIn && { key: "checkIn", icon: "login", label: "Check-in", value: checkIn },
+    checkOut && { key: "checkOut", icon: "logout", label: "Check-out", value: checkOut },
+  ].filter(Boolean);
+  const rules = [
+    checkIn && { icon: "login", text: `Check-in from ${checkIn}` },
+    checkOut && { icon: "logout", text: `Check-out by ${checkOut}` },
+    property.petsAllowed !== null && { icon: "pets", text: property.petsAllowed ? "Pets allowed" : "No pets allowed" },
+    property.adultsOnly && { icon: "person", text: "Adults only" },
+  ].filter(Boolean);
+
+  // This page's own calendar, so never another property's.
+  const goToCalendar = (event) => {
+    event.preventDefault();
+    document.getElementById("availability")?.scrollIntoView();
   };
 
   return (
-    <div className="pd-page">
-      {/* ── Lightbox ── */}
-      <Lightbox
-        images={images}
-        activeIndex={lbIndex}
-        onClose={closeLightbox}
-        onPrev={prevImage}
-        onNext={nextImage}
-      />
+    <main className="pd-page">
+      {openPhoto !== null ? (
+        <Lightbox items={photos.map((_, index) => ({ property, index }))} current={openPhoto} onChange={setOpenPhoto} onClose={() => setOpenPhoto(null)} />
+      ) : null}
 
       <div className="container">
-        {/* ── Breadcrumb ── */}
         <nav className="pd-breadcrumb" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-          <span className="material-symbols-outlined">chevron_right</span>
-          <span>Properties</span>
-          <span className="material-symbols-outlined">chevron_right</span>
-          <span>{property.title}</span>
+          <Link to="/#property">Our Properties</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
         </nav>
       </div>
 
-      {/* ══════════════════════════════════════
-          SECTION 1 — IMAGE GALLERY
-      ══════════════════════════════════════ */}
-      <section className="pd-gallery">
-        <div className="container">
-          <div className="pd-gallery-inner">
-            {/* Hero image */}
-            <div
-              className="pd-hero-img"
-              onClick={() => openLightbox(0)}
-              role="button"
-              aria-label="View full image"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && openLightbox(0)}
-            >
-              <img src={images[0]} alt={property.title} />
-            </div>
-
-            {/* Thumbnails */}
-            <div className="pd-thumbs">
-              {thumbImages.map((src, i) => {
-                const isLast = i === thumbImages.length - 1 && images.length > 5;
-                return (
-                  <div
-                    key={i}
-                    className="pd-thumb"
-                    onClick={() => openLightbox(i + 1)}
-                    role="button"
-                    aria-label={`View photo ${i + 2}`}
-                    tabIndex={0}
-                    onKeyDown={(e) => e.key === "Enter" && openLightbox(i + 1)}
-                  >
-                    <img
-                      src={src}
-                      alt={`${property.title} – photo ${i + 2}`}
-                      loading="lazy"
-                    />
-                    {isLast && (
-                      <div className="pd-thumb-overlay">
-                        <span className="material-symbols-outlined">photo_library</span>
-                        +{images.length - 5} more
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════
-          SECTION 2 — TITLE + STATS BAR
-      ══════════════════════════════════════ */}
-      <section className="pd-header-section">
-        <div className="container">
-          <div className="pd-header-inner">
-            <div>
-              <h1 className="pd-title">{property.title}</h1>
-              <div className="pd-location">
-                <span className="material-symbols-outlined">place</span>
-                {property.location}
-              </div>
-            </div>
-            <div className="pd-price-block">
-              <div className="price">{property.price}</div>
-              <div className="per">{property.priceLabel}</div>
-            </div>
-          </div>
-
-          <div className="pd-stats-bar">
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">group</span>
-              <span className="pd-stat-label">Guests</span>
-              <span className="pd-stat-value">{property.guests}</span>
-            </div>
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">king_bed</span>
-              <span className="pd-stat-label">Bedrooms</span>
-              <span className="pd-stat-value">{property.bedrooms}</span>
-            </div>
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">bed</span>
-              <span className="pd-stat-label">Beds</span>
-              <span className="pd-stat-value">{property.beds}</span>
-            </div>
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">shower</span>
-              <span className="pd-stat-label">Bathrooms</span>
-              <span className="pd-stat-value">{property.bathrooms}</span>
-            </div>
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">login</span>
-              <span className="pd-stat-label">Check-in</span>
-              <span className="pd-stat-value">{fullData.houseRules.checkIn}</span>
-            </div>
-            <div className="pd-stat">
-              <span className="material-symbols-outlined">logout</span>
-              <span className="pd-stat-label">Check-out</span>
-              <span className="pd-stat-value">{fullData.houseRules.checkOut}</span>
-            </div>
-          </div>
-        </div>
+      <section className="pd-gallery" aria-label="Photos">
+        <div className="container"><PropertyGallery property={property} onOpen={setOpenPhoto} /></div>
       </section>
 
       <div className="container">
-        {/* ══════════════════════════════════════
-            SECTION 3 — DESCRIPTION
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">About This Property</h2>
-          {fullData.descriptionIsHtml ? (
-            <div
-              className="pd-description"
-              dangerouslySetInnerHTML={{ __html: sanitizedDescriptionHtml }}
-            />
-          ) : (
-            fullData.description.split("\n\n").map((para, i) => (
-              <p
-                className="pd-description"
-                key={i}
-                style={{
-                  marginBottom:
-                    i < fullData.description.split("\n\n").length - 1
-                      ? "16px"
-                      : 0,
-                }}
-              >
-                {para}
-              </p>
-            ))
-          )}
-        </div>
-
-        {/* ══════════════════════════════════════
-            SECTION 4 — AMENITIES
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">Amenities</h2>
-          <div className="pd-amenities-groups">
-            {Object.entries(AMENITY_GROUPS).map(([key, { label, icon }]) => {
-              const items = fullData.amenities[key];
-              if (!items || items.length === 0) return null;
-              return (
-                <div className="pd-amenity-group" key={key}>
-                  <div className="pd-amenity-group-header">
-                    <div className="pd-amenity-group-icon">
-                      <span className="material-symbols-outlined">{icon}</span>
-                    </div>
-                    <span className="pd-amenity-group-name">{label}</span>
-                  </div>
-                  <ul className="pd-amenity-list">
-                    {items.map((item, i) => (
-                      <li className="pd-amenity-item" key={i}>
-                        <span className="material-symbols-outlined">check_circle</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+        <header className="pd-header-inner">
+          <div className="pd-intro">
+            {property.generalLocation ? <p className="pd-location">{property.generalLocation}</p> : null}
+            <Reveal as="h1" kind="rise" className="pd-title">{title}</Reveal>
+            {property.intro ? <p className="pd-lead">{property.intro}</p> : null}
           </div>
-        </div>
-
-        {/* ══════════════════════════════════════
-            MARJAN ISLAND ADVANTAGE (conditional)
-        ══════════════════════════════════════ */}
-        {fullData.showAdvantage && (
-          <div className="pd-section" style={{ padding: "0", border: "none" }}>
-            <MarjanIslandAdvantage />
+          <div className="pd-offer">
+            <div className="pd-price-block"><PriceLabel price={property.startingPrice} /></div>
+            <a href="#availability" className="btn-primary-dark" onClick={goToCalendar}>Choose your dates</a>
+            {stale ? <StaleNote /> : null}
           </div>
-        )}
-
-        {/* ══════════════════════════════════════
-            SECTION 5 — GUEST ACCESS
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">Guest Access</h2>
-          <p className="pd-guest-access">{fullData.guestAccess}</p>
-        </div>
-
-        {/* ══════════════════════════════════════
-            SECTION 6 — HOUSE RULES
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">House Rules</h2>
-          <div className="pd-rules-grid">
-            <div className="pd-rule-card">
-              <span className="material-symbols-outlined">login</span>
-              Check-in from {fullData.houseRules.checkIn}
-            </div>
-            <div className="pd-rule-card">
-              <span className="material-symbols-outlined">logout</span>
-              Check-out by {fullData.houseRules.checkOut}
-            </div>
-            {fullData.houseRules.noPets && (
-              <div className="pd-rule-card rule-no">
-                <span className="material-symbols-outlined">pets</span>
-                No pets allowed
+        </header>
+        {stats.length > 0 ? (
+          <div className="pd-stats-bar">
+            {stats.map((stat, i) => (
+              <div className="pd-stat" key={stat.key} style={{ "--i": i }}>
+                <Icon name={stat.icon} />
+                <span className="pd-stat-label">{stat.label}</span>
+                <span className="pd-stat-value">{stat.value}</span>
               </div>
-            )}
-            {fullData.houseRules.noSmoking && (
-              <div className="pd-rule-card rule-no">
-                <span className="material-symbols-outlined">smoking_rooms</span>
-                No smoking inside
-              </div>
-            )}
+            ))}
           </div>
-          {fullData.houseRules.smokingNote && (
-            <div className="pd-smoking-note">
-              <span className="material-symbols-outlined">info</span>
-              {fullData.houseRules.smokingNote}
+        ) : null}
+
+        {property.about || highlights.length > 0 ? (
+          <section className="pd-about" aria-labelledby="pd-about-title">
+            <div>
+              <Reveal as="h2" kind="rise" className="pd-section-title" id="pd-about-title">About this home</Reveal>
+              {property.about ? <p className="pd-about-text">{property.about}</p> : null}
             </div>
-          )}
-          {fullData.houseRules.additionalRules?.length > 0 && (
-            <div className="pd-additional-rules">
-              <h4>Additional Rules</h4>
-              <ul>
-                {fullData.houseRules.additionalRules.map((rule, i) => (
-                  <li key={i}>
-                    <span className="material-symbols-outlined">arrow_right</span>
-                    {rule}
+            {highlights.length > 0 ? (
+              <ul className="pd-highlights" aria-label="Highlights">
+                {highlights.map(({ key, icon, label }) => (
+                  <li key={key}><Icon name={icon} />{label}</li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
+      </div>
+
+      {/* Live Lodgify data */}
+      <section className="pd-booking" ref={panel} aria-labelledby="pd-booking-title">
+        <div className="container">
+          <div className="pd-booking-head">
+            <Reveal as="h2" kind="rise" className="pd-section-title" id="pd-booking-title">Availability and price</Reveal>
+            <p>Choose your dates to see the full price of your stay.</p>
+          </div>
+          <StayQuote key={property.id} property={property} chosen={chosen} />
+        </div>
+      </section>
+
+      <PropertyRooms property={property} onOpen={setOpenPhoto} />
+
+      <div className="container">
+        <PropertyAmenities property={property} />
+      </div>
+
+      {rules.length > 0 || houseRuleGroups.length > 0 ? (
+        <section className="pd-rules" aria-labelledby="pd-rules-title">
+          <div className="container">
+            <div>
+              <Reveal as="h2" kind="rise" className="pd-section-title" id="pd-rules-title">House rules</Reveal>
+              <ul className="pd-rules-grid">
+                {rules.map((rule) => (
+                  <li className="pd-rule-card" key={rule.text}>
+                    <Icon name={rule.icon} />
+                    {rule.text}
                   </li>
                 ))}
               </ul>
+              <p className="pd-rules-note">Please refer to the terms provided during your booking. <Link to="/booking-terms">About booking terms</Link></p>
             </div>
-          )}
-          {/* Policy Notes */}
-          {fullData.policyNotes && (
-            <div className="pd-policy-notes">
-              <h4>Booking Policy</h4>
-              <div className="pd-policy-grid">
-                <div className="pd-policy-item">
-                  <span className="material-symbols-outlined">payments</span>
-                  <div>
-                    <strong>Payment</strong>
-                    <span>{fullData.policyNotes.payment}</span>
-                  </div>
-                </div>
-                <div className="pd-policy-item">
-                  <span className="material-symbols-outlined">cancel</span>
-                  <div>
-                    <strong>Cancellation</strong>
-                    <span>{fullData.policyNotes.cancellation}</span>
-                  </div>
-                </div>
-                <div className="pd-policy-item">
-                  <span className="material-symbols-outlined">shield</span>
-                  <div>
-                    <strong>Security Deposit</strong>
-                    <span>{fullData.policyNotes.securityDeposit}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+            <Accordion items={houseRuleGroups.map(({ id, title: name, lines }) => ({ id: `rules-${id}`, title: name, content: lines.length > 1 ? { list: lines } : { text: lines[0] } }))} />
+          </div>
+        </section>
+      ) : null}
 
-        {/* ══════════════════════════════════════
-            SECTION 7 — LOCATION
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">Location</h2>
-          <div className="pd-location-block">
+      {/* General area only */}
+      {property.generalLocation ? (
+        <section className="pd-place" aria-labelledby="pd-place-title">
+          {photos.length > 0 ? (
+            <Reveal className="pd-place-photo"><Photo property={property} index={Math.max(0, property.areaPhotoIndex)} sizes="100vw" /></Reveal>
+          ) : null}
+          <div className="container">
             <div className="pd-location-address">
-              <p>{fullData.location.address}</p>
-              <span className="pd-map-code">{fullData.location.mapCode}</span>
-              <a
-                href={fullData.location.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline"
-                style={{ display: "inline-flex", fontSize: ".82rem", padding: "10px 22px" }}
-              >
-                <span className="material-symbols-outlined">map</span>
-                Open in Maps
-              </a>
-            </div>
-            <div className="pd-map-placeholder">
-              <span className="material-symbols-outlined">location_on</span>
-              <span>
-                {fullData.location.address}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════
-            SECTION 8 — HOST
-        ══════════════════════════════════════ */}
-        <div className="pd-section">
-          <h2 className="pd-section-title">Your Host</h2>
-          <div className="pd-host-card">
-            <div className="pd-host-avatar">
-              <span className="material-symbols-outlined">storefront</span>
-            </div>
-            <div>
-              <div className="pd-host-name">{fullData.host.name}</div>
-              <div className="pd-host-details">
-                <div className="pd-host-detail">
-                  <span className="material-symbols-outlined">mail</span>
-                  <a href={`mailto:${fullData.host.email}`}>{fullData.host.email}</a>
-                </div>
-                <div className="pd-host-detail">
-                  <span className="material-symbols-outlined">phone</span>
-                  <a href={`tel:${fullData.host.phone}`}>{fullData.host.phone}</a>
-                </div>
-                <div className="pd-host-detail">
-                  <span className="material-symbols-outlined">language</span>
-                  <a
-                    href={`https://${fullData.host.website}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {fullData.host.website}
-                  </a>
-                </div>
+              <h2 className="pd-section-title" id="pd-place-title">Location</h2>
+              <p className="pd-place-name">{property.generalLocation}</p>
+              {property.areaText ? <p>{property.areaText}</p> : null}
+              <p><small>The map shows the approximate area. You receive the arrival details after your booking.</small></p>
+              <div className="actions">
+                <a href={`https://maps.google.com/?q=${encodeURIComponent(property.generalLocation)}`} target="_blank" rel="noopener noreferrer" className="btn-primary-dark">
+                  Open in Maps
+                </a>
+                <Link to="/explore-rak" className="btn-outline">Places to visit</Link>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+      ) : null}
 
-        {/* ══════════════════════════════════════
-            SECTION 9 — REVIEWS (conditional)
-        ══════════════════════════════════════ */}
-        {fullData.reviews?.length > 0 && (
-          <div className="pd-section">
-            <h2 className="pd-section-title">Guest Reviews</h2>
-            <div className="pd-reviews-summary">
-              <div className="pd-rating-badge">
-                <span className="pd-rating-score">
-                  {property.rating > 0 ? property.rating.toFixed(1) : "5.0"}
-                </span>
-                <span className="pd-rating-stars">★★★★★</span>
-                <span className="pd-rating-label">Overall Rating</span>
-              </div>
+      <div className="container pd-info-pair">
+        <section aria-labelledby="pd-before-title">
+          <h2 className="pd-section-title" id="pd-before-title">Before you book</h2>
+          <ul className="pd-guest-links">
+            {BEFORE_YOU_BOOK.map(({ to, icon, label, text }) => (
+              <li key={to}>
+                <Link to={to}>
+                  <Icon name={icon} />
+                  <span><strong>{label}</strong>{text}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="pd-host" aria-labelledby="pd-host-title">
+          <img src="/hhh-mark.webp" alt="" width={120} height={90} loading="lazy" decoding="async" />
+          <h2 className="pd-section-title" id="pd-host-title">Your host</h2>
+          <p>Holiday Home Host looks after this home and your stay. Ask us anything before you book.</p>
+          {getContactDetails().map(({ id, icon, text, href }) => (
+            <div className="pd-host-detail" key={id}>
+              <Icon name={icon} />
+              <a href={href} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>{text}</a>
             </div>
-            <div className="pd-reviews-grid">
-              {fullData.reviews.map((review) => (
-                <div className="pd-review-card" key={review.id}>
-                  <div className="pd-review-stars">
-                    {"★".repeat(review.rating)}
-                  </div>
-                  <p className="pd-review-text">&ldquo;{review.text}&rdquo;</p>
-                  <div className="pd-review-author">
-                    <div className="pd-review-avatar">
-                      {review.initials}
-                    </div>
-                    <div className="pd-review-meta">
-                      <span className="pd-review-name">{review.reviewer}</span>
-                      <span className="pd-review-info">
-                        {review.stayType} &middot; {review.duration} &middot; {review.date}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          ))}
+        </section>
       </div>
 
-      {/* ══════════════════════════════════════
-          SECTION 9 — CTA
-      ══════════════════════════════════════ */}
-      <section className="pd-cta-section">
+      <section className="pd-cta-section" aria-labelledby="pd-cta-title">
         <div className="container">
-          <div className="reveal">
-            <h2>Ready to Book?</h2>
-            <p>
-              Check real-time availability and secure your stay at{" "}
-              {property.title}. Our team responds within 2 hours.
-            </p>
-            <div className="pd-cta-buttons">
-              <a
-                href="/#lodgify-booking"
-                className="btn-primary-dark"
-                onClick={handleCheckAvailability}
-                id={`pd-cta-check-${property.id}`}
-              >
-                <span className="material-symbols-outlined">date_range</span>
-                Check Availability
-              </a>
-              <a
-                href="/contact"
-                className="btn-outline"
-                onClick={handleContactHost}
-                id={`pd-cta-contact-${property.id}`}
-              >
-                <span className="material-symbols-outlined">mail</span>
-                Contact Host
-              </a>
+          <div className="pd-cta-panel">
+            <Wave />
+            <Reveal as="h2" kind="rise" id="pd-cta-title">When would you like to come?</Reveal>
+            <p>Pick your dates and see the full price of your stay before you decide.</p>
+            <div className="actions">
+              <a href="#availability" className="btn-primary" onClick={goToCalendar} id={`pd-cta-check-${property.id}`}>Check Availability</a>
+              <Link to={contactLink("stay", property.id)} className="btn-outline btn-outline--light" id={`pd-cta-contact-${property.id}`}>Contact Host</Link>
             </div>
           </div>
+          {photos.length > 0 ? (
+            <div className="pd-cta-photo"><Photo property={property} index={photos.length > 1 ? 1 : 0} sizes="(max-width: 760px) 100vw, 560px" alt="" /></div>
+          ) : null}
         </div>
       </section>
-    </div>
+
+      {panelSeen ? null : (
+        <div className="pd-mobile-bar">
+          <div><PriceLabel price={property.startingPrice} /></div>
+          <a href="#availability" className="btn-primary-dark" onClick={goToCalendar}>Check dates</a>
+        </div>
+      )}
+    </main>
   );
 }

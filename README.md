@@ -1,65 +1,56 @@
 # Holiday Home Host
 
-Premium holiday home rentals and short-term rental management in Ras Al Khaimah, UAE.
+Website of Holiday Home Host FZ-LLC: holiday homes in Ras Al Khaimah, and holiday home
+management for owners. Homes, photos, prices and availability come live from Lodgify.
+Guests finish the booking and pay on Lodgify's checkout.
 
-Built with **React 18**, **Vite 5**, and deployed on **Vercel**.
+React 18, Vite 5, plain JavaScript, server functions on Vercel. Node 20.19 or newer.
 
-## Quick start
+## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # add LODGIFY_API_KEY
-npm run dev                    # http://localhost:5173
+cp .env.example .env.local      # then add LODGIFY_API_KEY
+npm run dev                     # http://localhost:5173
 ```
 
-## Scripts
+| Command | What it does |
+|---|---|
+| `npm test` | All tests. Never calls Lodgify or Resend |
+| `npm run lint` | Code rules |
+| `npm run build` | Production build into `dist/` |
+| `node scripts/check-env.mjs` | Checks the settings, without showing a value |
+| `node scripts/smoke-live.mjs` | Compares the site with the real Lodgify account. Only reads |
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Local dev server with Lodgify API middleware |
-| `npm run build` | Production build → `dist/` |
-| `npm run preview` | Preview production build locally |
+## Settings
 
-## Environment variables
+Server-side only, in `.env.local` or in Vercel. Never with a `VITE_` prefix.
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `LODGIFY_API_KEY` | Production | Lodgify Public API key for `/api/properties` |
+| Name | Needed for |
+|---|---|
+| `LODGIFY_API_KEY` | Homes, prices, availability, booking |
+| `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM` | Enquiry forms. Until then the forms give the phone number |
 
-Set in `.env.local` for local dev and in Vercel Dashboard → Environment Variables for production.
+## Where things are
 
-## Project structure
+| Folder | Content |
+|---|---|
+| `api/` | Server functions: properties, availability, quote, search, checkout, enquiry |
+| `lib/lodgify/`, `lib/enquiry/` | Server code for Lodgify and for email |
+| `lib/shared/` | Dates, money, stay rules and form checks, for server and browser |
+| `src/pages/`, `src/components/` | The website |
+| `src/content/`, `src/config/business.js` | Texts, approved company details, unpublished pages |
+| `tests/` | Automated tests |
 
-```
-api/           Vercel serverless (properties API)
-lib/lodgify/   Shared Lodgify fetch/merge logic
-public/        Static assets (WebP images, hero)
-src/           React application
-docs/          Deployment & audit documentation
-scripts/       Image optimization utilities
-```
+## Documents
 
-## Routes
-
-| Path | Page |
-|------|------|
-| `/` | Homepage |
-| `/about` | About |
-| `/property/:id` | Property details (Lodgify ID) |
-| `/gallery` | Full gallery |
-| `/contact` | Contact form & details |
-| `/property-owners` | Owner information |
-| `/services`, `/commission` | Services |
-| `/how-it-works`, `/roi-calculator` | Process tools |
-| `/partnerships`, `/partnership-agreements`, `/real-estate-agencies` | Partnerships |
-
-## Deployment
-
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel setup, caching, and troubleshooting.
-
-## Documentation
-
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel deployment guide
-- [docs/PERFORMANCE_ANALYSIS.md](docs/PERFORMANCE_ANALYSIS.md) — Lighthouse optimization report
-- [docs/REPOSITORY_AUDIT.md](docs/REPOSITORY_AUDIT.md) — File dependency audit
-- [docs/CLEANUP_REPORT.md](docs/CLEANUP_REPORT.md) — Phase 3 cleanup summary
+| File | Subject |
+|---|---|
+| [CLIENT_REQUIREMENTS_TRACEABILITY.md](docs/CLIENT_REQUIREMENTS_TRACEABILITY.md) | Every requirement, its status and proof |
+| [PENDING_CLIENT_APPROVALS.md](docs/PENDING_CLIENT_APPROVALS.md) | What the client still has to supply or approve |
+| [PRODUCTION.md](docs/PRODUCTION.md) | New GitHub and Vercel accounts, domain, firewall, monitoring |
+| [LODGIFY_INTEGRATION.md](docs/LODGIFY_INTEGRATION.md) | How Lodgify is connected |
+| [RESEND_SETUP.md](docs/RESEND_SETUP.md) | Email for the enquiry forms |
+| [PENDING_PROPERTY_CONTENT.md](docs/PENDING_PROPERTY_CONTENT.md) | Property texts that wait for approval |
+| [LEGAL_PAGES.md](docs/LEGAL_PAGES.md) | Unpublished legal pages |
+| [BUSINESS_CLAIMS.md](docs/BUSINESS_CLAIMS.md) | Claims that were removed, and why |

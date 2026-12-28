@@ -1,36 +1,30 @@
+import { Link } from "react-router-dom";
 import ExploreSection from "./ExploreSection";
 
 const HAYAT_CARDS = [
   {
-    tag: "Beachfront",
     title: "Hayat Island Beach",
-    desc: "Clear coastal water and soft sand within easy reach of the apartment.",
+    desc: "Sand and calm water on Hayat Island.",
     image: "/beach_hayat.jpeg",
-    alt: "Bay Residences pool and sea view on Hayat Island",
+    alt: "Sandy beach and calm blue sea",
   },
   {
-    tag: "Resort Living",
     title: "Poolside Leisure",
-    desc: "A bright pool setting that helps guests settle into a relaxed coastal rhythm.",
+    desc: "A pool close to the apartments, for a quiet hour between trips.",
     image: "/image-7.webp",
-    alt: "Bay Residences pool and apartment towers",
-    delay: 1,
+    alt: "Pool beside the apartments",
   },
   {
-    tag: "Amenities",
-    title: "Sea-View Fitness",
-    desc: "On-site fitness facilities support longer, more comfortable guest stays.",
-    image: "/image-5.webp",
-    alt: "Bay Residences balcony with sea view",
-    delay: 2,
+    title: "Time on the Balcony",
+    desc: "Some of our homes have a balcony with a view of the water.",
+    image: "/balcony-view.webp",
+    alt: "Balcony with sea view",
   },
   {
-    tag: "Apartment Comfort",
     title: "Bright Living Spaces",
-    desc: "Light interiors, sea views, and practical layouts designed for repeatable guest satisfaction.",
+    desc: "Light living areas with space to sit, eat and relax.",
     image: "/image-12.webp",
-    alt: "Bay Residences apartment living room and dining area",
-    delay: 3,
+    alt: "Apartment living room and dining area",
   },
 ];
 
@@ -38,10 +32,11 @@ export default function Explore() {
   return (
     <ExploreSection
       id="explore"
-      label="Explore"
-      title="The Hayat Island Advantage"
-      subtitle="Real coastal amenities, beach access, and apartment comfort give every HHH stay a stronger guest story."
+      image="/pacific-apt-15.webp"
+      title="The coast around our homes"
+      subtitle="A few impressions of the islands our homes are on. Each home has its own page with its exact facilities."
       cards={HAYAT_CARDS}
+      action={<Link to="/explore-rak" className="btn-outline btn-outline--light">Explore Ras Al Khaimah</Link>}
     />
   );
 }

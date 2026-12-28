@@ -1,6 +1,8 @@
-import { stripHtml, truncateDescription } from "./stripHtml";
+import { getPropertyRoutePath, publicTitle } from "./propertyDisplay";
+import { truncateDescription } from "./stripHtml";
 
-const SITE_ORIGIN = "https://www.holidayhomehost.ae";
+/** The official address, without www. Also in index.html, public/robots.txt and public/sitemap.xml. */
+export const SITE_ORIGIN = "https://holidayhomehost.ae";
 const SITE_NAME = "Holiday Home Host";
 
 export function toAbsoluteUrl(path) {
@@ -10,18 +12,26 @@ export function toAbsoluteUrl(path) {
 }
 
 export function buildPropertySeo(property) {
-  const id = property.lodgifyId ?? property.id;
-  const plainDescription = stripHtml(
-    property.shortDescription ||
-      property.fullData?.description ||
-      property.title,
-  );
-  const description = truncateDescription(plainDescription, 160);
-  const title = `${property.title} | ${SITE_NAME}`;
-  const canonical = `${SITE_ORIGIN}/property/${id}`;
-  const image = toAbsoluteUrl(property.image);
+  const name = publicTitle(property);
+  const place = property.generalLocation ?? "Ras Al Khaimah, United Arab Emirates";
+  const text = (property.intro ?? "").replace(/\s+/g, " ").trim();
+  return {
+    title: `${name} | ${SITE_NAME}`,
+    description: truncateDescription(text || `${name}, a holiday home in ${place}, managed by ${SITE_NAME}.`, 160),
+    canonical: `${SITE_ORIGIN}${getPropertyRoutePath(property)}`,
+    image: property.photos[0]?.url ?? toAbsoluteUrl(null),
+  };
+}
 
-  return { title, description, canonical, image };
+/** While a property loads, or when there is none to describe. */
+export function buildMissingPropertySeo(notFound) {
+  return {
+    title: `${notFound ? "Property Not Found" : "Holiday Home"} | ${SITE_NAME}`,
+    description: `Holiday homes in Ras Al Khaimah, managed by ${SITE_NAME}.`,
+    canonical: notFound ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${window.location.pathname}`,
+    index: !notFound,
+    image: toAbsoluteUrl(null),
+  };
 }
 
 function ensureMeta(selector, createFn) {
@@ -45,8 +55,10 @@ function setMeta(name, content, property = false) {
   tag.setAttribute("content", content);
 }
 
-export function applySeo({ title, description, canonical, image }) {
+export function applySeo({ title, description, canonical, image, index = true }) {
   document.title = title;
+  // Unknown addresses answer with the same page file, so only this keeps them out of search results.
+  setMeta("robots", index ? "index, follow" : "noindex");
   setMeta("description", description);
   setMeta("og:title", title, true);
   setMeta("og:description", description, true);

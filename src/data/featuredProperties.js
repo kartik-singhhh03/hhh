@@ -107,9 +107,8 @@ export const featuredProperties = [
         securityDeposit: "No security deposit is required for this property.",
       },
       location: {
-        address:
-          "Bay Residences, Hayat Island, Mina Al Arab, Ras Al Khaimah, United Arab Emirates",
-        mapCode: "MPPM+R8 Al Jazeera Al Hamra, Ras Al Khaimah",
+        address: null,
+        mapCode: null,
         mapsUrl:
           "https://maps.google.com/?q=Hayat+Island+Mina+Al+Arab+Ras+Al+Khaimah",
       },
@@ -220,9 +219,8 @@ export const featuredProperties = [
         ],
       },
       location: {
-        address:
-          "Pacific Tower, Al Marjan Island, Ras Al Khaimah, United Arab Emirates",
-        mapCode: "MPPM+R8 Al Jazeera Al Hamra, Ras Al Khaimah",
+        address: null,
+        mapCode: null,
         mapsUrl:
           "https://maps.google.com/?q=Al+Marjan+Island+Ras+Al+Khaimah",
       },

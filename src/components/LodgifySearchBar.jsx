@@ -30,8 +30,7 @@ export default function LodgifySearchBar() {
             <div className="section-label">Check Availability</div>
             <h2>Find Your Perfect Dates</h2>
             <p>
-              Search live availability for the Hayat Island apartment and move
-              straight into the booking flow.
+              Search live availability across all our holiday homes.
             </p>
           </div>
 

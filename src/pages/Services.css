@@ -76,7 +76,7 @@
   align-items: center;
   justify-content: center;
 }
-.service-icon-big .material-symbols-outlined { font-size: 38px; color: var(--primary); }
+.service-icon-big .icon { font-size: 38px; color: var(--primary); }
 .service-icon-block h4 {
   font-family: var(--font-serif);
   font-size: 1.25rem;

@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 export default function Amenities() {
   return (
     <section className="amenities-section" id="amenities">
@@ -11,66 +12,63 @@ export default function Amenities() {
             Our Services
           </div>
           <h2 className="section-title" style={{ textAlign: "center" }}>
-            Comprehensive Management Services
+            What We Do for Property Owners
           </h2>
           <p
             className="section-desc"
             style={{ textAlign: "center", margin: "0 auto" }}
           >
-            Everything needed to transform your property into a high-performing
-            vacation rental &mdash; managed end-to-end by our expert team.
+            Support for owners, from setup to daily management. We agree the scope with you.
           </p>
         </div>
         <div className="amenities-grid">
           <div className="amenity-card reveal reveal-delay-1">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">support_agent</span>
+              <Icon name="support_agent" />
             </div>
-            <h3>24/7 Guest Communication</h3>
+            <h3>Guest Communication</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-2">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">trending_up</span>
+              <Icon name="trending_up" />
             </div>
-            <h3>Dynamic Pricing</h3>
+            <h3>Pricing and Positioning</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-3">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">photo_camera</span>
+              <Icon name="photo_camera" />
             </div>
-            <h3>Professional Photography</h3>
+            <h3>Photography and Inventory</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-4">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">
-                cleaning_services
-              </span>
+              <Icon name="cleaning_services" />
             </div>
             <h3>Housekeeping &amp; Maintenance</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-1">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">library_books</span>
+              <Icon name="library_books" />
             </div>
-            <h3>Monthly Reporting</h3>
+            <h3>Owner Reporting</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-2">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">travel_explore</span>
+              <Icon name="travel_explore" />
             </div>
-            <h3>Multi-Platform Listing</h3>
+            <h3>Booking Coordination</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-3">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">gavel</span>
+              <Icon name="gavel" />
             </div>
-            <h3>RAKTDA Compliance</h3>
+            <h3>Licensing Coordination</h3>
           </div>
           <div className="amenity-card reveal reveal-delay-4">
             <div className="amenity-icon-wrap">
-              <span className="material-symbols-outlined">badge</span>
+              <Icon name="badge" />
             </div>
-            <h3>Guest Vetting &amp; ID</h3>
+            <h3>Property Inspections</h3>
           </div>
         </div>
       </div>
