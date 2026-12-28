@@ -166,7 +166,7 @@ describe("claims", () => {
 describe("contact details", () => {
   it.each(SITE)("%s shows only approved ones", async (path) => {
     await open(path);
-    expect(document.body.innerHTML).not.toMatch(/mailto:|@holidayhomehost\.ae|wa\.me|linkedin|facebook\.com|formspree/i);
+    expect(document.body.innerHTML).not.toMatch(/mailto:|@holidayhomehost\.ae|wa\.me\/(?!971501522647\b)|linkedin|facebook\.com|formspree/i);
     const phones = [...document.querySelectorAll('a[href^="tel:"]')];
     expect(phones.length).toBeGreaterThan(0);
     for (const link of phones) {
@@ -174,10 +174,11 @@ describe("contact details", () => {
       expect(link.textContent).not.toMatch(/whatsapp/i);
     }
   });
-  it("keeps WhatsApp and email inactive until they are approved", () => {
+  it("uses the confirmed WhatsApp number, and keeps email inactive until it is approved", () => {
     const { whatsappNumber, enquiryEmail } = businessConfig;
-    expect([whatsappNumber.status, enquiryEmail.status]).toEqual(["pending", "pending"]);
-    expect(getContactDetails().map(({ id }) => id)).toEqual(["phone", "instagram"]);
+    expect(whatsappNumber).toEqual({ status: "approved", value: "971501522647" });
+    expect(enquiryEmail.status).toBe("pending");
+    expect(getContactDetails().map(({ id }) => id)).toEqual(["phone", "whatsapp", "instagram"]);
   });
 });
 

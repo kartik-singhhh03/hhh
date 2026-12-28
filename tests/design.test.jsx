@@ -181,7 +181,7 @@ it("shows the homes with live prices in the hero, and a headline that reads as o
 it("has the footer panel with verified content only", async () => {
   await open("/about");
   const panel = document.querySelector("footer .footer-panel");
-  expect([...panel.querySelectorAll(".footer-social a")].map((a) => a.getAttribute("href"))).toEqual(["tel:+971501522647", "https://www.instagram.com/holidayhomehost"]);
+  expect([...panel.querySelectorAll(".footer-social a")].map((a) => a.getAttribute("href"))).toEqual(["tel:+971501522647", "https://wa.me/971501522647", "https://www.instagram.com/holidayhomehost"]);
   expect([...panel.querySelectorAll(".footer-legal a")].map((a) => a.getAttribute("href"))).toEqual(["/booking-terms", "/security-deposit"]);
   expect(panel.textContent).toContain("Holiday Home Host FZ-LLC");
   expect(panel.textContent).not.toMatch(/licensed|privacy|terms of service|@holidayhomehost\.ae/i);

@@ -319,14 +319,14 @@ describe("navigation", () => {
 });
 
 describe("contact", () => {
-  it("shows the published phone number, and no placeholder, WhatsApp link or promised reply time", async () => {
+  it("shows the published phone number, and no placeholder, other WhatsApp number or promised reply time", async () => {
     expect(formatPhone(getApprovedBusinessValue("publicPhone"))).toBe("+971 50 152 2647");
     for (const path of ["/", "/contact", "/property/848600"]) {
       serve();
       await open(path);
       if (path.startsWith("/property")) await waitFor(() => expect(document.querySelector(".pd-title")).toBeTruthy());
-      expect(document.body.innerHTML).not.toMatch(/501234567|50 123 4567|wa\.me/);
-      expect(document.body.textContent).not.toMatch(/WhatsApp|within (?:2|two)\s+hours/i);
+      expect(document.body.innerHTML).not.toMatch(/501234567|50 123 4567|wa\.me\/(?!971501522647\b)/);
+      expect(document.body.textContent).not.toMatch(/within (?:2|two)\s+hours/i);
       expect(document.querySelector('a[href="tel:+971501522647"]')).toBeTruthy();
       cleanup();
     }

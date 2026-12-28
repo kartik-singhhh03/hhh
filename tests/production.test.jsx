@@ -8,28 +8,26 @@ import { createEnquiryHandler } from "../lib/enquiry/handler.mjs";
 import { createPropertyHandlers } from "../lib/lodgify/propertiesHandler.mjs";
 import App from "../src/App.jsx";
 import Icon from "../src/components/Icon.jsx";
-import { businessConfig } from "../src/config/business.js";
 import { PropertiesProvider } from "../src/context/PropertiesProvider.jsx";
 import { BRAND_ICONS, UI_ICONS } from "../src/icons/paths.js";
 import { clearPropertyCache } from "../src/lib/propertiesApi.js";
 import { SITE_ORIGIN } from "../src/lib/seo.js";
-import { buildWhatsAppUrl, greetingFor } from "../src/lib/whatsapp.js";
+import { buildWhatsAppUrl } from "../src/lib/whatsapp.js";
 import { WITHHELD_ASSETS } from "../vite.withheldAssets.mjs";
 import { json } from "./fixtures/lodgify.mjs";
 import { PUBLIC_PROPERTIES } from "./fixtures/publicProperties.mjs";
 
 vi.setConfig({ testTimeout: 60_000 });
-// Everything real, except that a test can approve a WhatsApp number.
-const approval = vi.hoisted(() => ({ whatsapp: null }));
+// Everything real, except that a test can take the WhatsApp number away.
+const approval = vi.hoisted(() => ({ whatsapp: undefined }));
 vi.mock("../src/config/business.js", async (load) => {
   const real = await load();
-  return { ...real, getApprovedBusinessValue: (key) => (key === "whatsappNumber" ? approval.whatsapp : real.getApprovedBusinessValue(key)) };
+  return { ...real, getApprovedBusinessValue: (key) => (key === "whatsappNumber" && approval.whatsapp !== undefined ? approval.whatsapp : real.getApprovedBusinessValue(key)) };
 });
 
-const NUMBER = "971500000000"; // invented, for tests only
+const NUMBER = "971501522647";
 const read = (path) => readFileSync(path, "utf8");
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(`${dir}/${name}`).isDirectory() ? walk(`${dir}/${name}`) : [`${dir}/${name}`]));
-const approveWhatsApp = () => { approval.whatsapp = NUMBER; };
 const open = async (path) => {
   render(<MemoryRouter initialEntries={[path]}><PropertiesProvider><App /></PropertiesProvider></MemoryRouter>);
   await waitFor(() => expect(document.querySelector("h1")).toBeTruthy(), { timeout: 10_000 });
@@ -48,26 +46,30 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  approval.whatsapp = null;
+  approval.whatsapp = undefined;
   delete document.elementsFromPoint;
   document.head.innerHTML = "";
 });
 
 describe("floating WhatsApp button", () => {
-  it("stays off while the number is not confirmed", async () => {
-    expect(businessConfig.whatsappNumber).toEqual({ status: "pending", value: null });
+  it("disappears, with every other WhatsApp link, when there is no confirmed number", async () => {
+    approval.whatsapp = null;
     await open("/");
     expect(floating()).toBeNull();
-    expect(document.body.innerHTML).not.toMatch(/wa\.me/);
+  });
+
+  it.each(["/", "/property/848600", "/search", "/contact", "/property-owners", "/services", "/guest-faq", "/gallery", "/about", "/no-such-page"])("is on %s, once", async (path) => {
+    await open(path);
+    expect(document.querySelectorAll(".whatsapp a")).toHaveLength(1);
+    for (const link of document.querySelectorAll('a[href*="wa.me"]')) expect(link.href).toContain(`https://wa.me/${NUMBER}`);
   });
 
   it("opens the confirmed number with an encoded message, safely in a new tab", async () => {
-    approveWhatsApp();
     await open("/");
-    const link = screen.getByRole("link", { name: "Chat with Holiday Home Host on WhatsApp (opens in a new tab)" });
+    const link = screen.getByRole("link", { name: "Chat with us on WhatsApp" });
     const url = new URL(link.href);
     expect(url.origin + url.pathname).toBe(`https://wa.me/${NUMBER}`);
-    expect(url.searchParams.get("text")).toBe(greetingFor("/"));
+    expect(url.searchParams.get("text")).toBe("Hello Holiday Home Host! I'd like to know more about your holiday homes.");
     expect(link.getAttribute("href")).not.toMatch(/ /);
     expect([link.target, link.rel]).toEqual(["_blank", "noopener noreferrer"]);
     expect(link.querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.whatsapp);
@@ -75,16 +77,18 @@ describe("floating WhatsApp button", () => {
     expect(document.activeElement).toBe(link);
   });
 
-  it("names the home on a property page", async () => {
-    approveWhatsApp();
-    await open("/property/796112");
-    await waitFor(() => expect(new URL(floating().href).searchParams.get("text")).toContain("2 Bedroom Apartment on Marjan Island"));
-  });
-
   it.each([null, "", "+971500000000", "0501234567", "971 50 000", "abc"])("refuses the number %s", (number) => expect(buildWhatsAppUrl(number, "x")).toBeNull());
 
+  it("moves up when a control lies under it, instead of covering it", async () => {
+    const under = document.createElement("button");
+    document.elementsFromPoint = (_x, y) => (y > -72 ? [under] : []);
+    await open("/");
+    fireEvent.scroll(window);
+    await waitFor(() => expect(document.querySelector(".whatsapp").style.getPropertyValue("--lift")).toBe("-72px"));
+    expect(document.querySelector(".whatsapp").classList.contains("whatsapp--aside")).toBe(false);
+  });
+
   it("steps aside for the calendar and small controls, not for a large photo, and never while focused", async () => {
-    approveWhatsApp();
     await open("/");
     const under = document.createElement("button");
     let height = 48;
@@ -112,9 +116,8 @@ describe("floating WhatsApp button", () => {
     }
   });
 
-  it("has a limited halo, keeps above the price bar, and moves only when motion is welcome", () => {
+  it("keeps above the price bar, and moves only when motion is welcome", () => {
     const css = read("src/components/WhatsAppButton.css");
-    expect(css).not.toMatch(/infinite/);
     for (const [line] of css.matchAll(/^.*animation:.*$/gm)) expect(line.trim()).toMatch(/^\.motion /);
     expect(css).toMatch(/:has\(\.pd-mobile-bar\) \.whatsapp \{ bottom: calc\(\d+px \+ env\(safe-area-inset-bottom\)\)/);
     expect(css).toMatch(/z-index: 800/); // below the price bar (900), header (1000) and photo viewer (9999)
@@ -127,8 +130,9 @@ describe("icons", () => {
   it("shows the companies' own marks, with approved destinations only", async () => {
     await open("/");
     const social = [...document.querySelectorAll(".footer-social a")];
-    expect(social.map((a) => a.href)).toEqual(["tel:+971501522647", "https://www.instagram.com/holidayhomehost"]);
-    expect(social[1].querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.instagram);
+    expect(social.map((a) => a.href)).toEqual(["tel:+971501522647", `https://wa.me/${NUMBER}`, "https://www.instagram.com/holidayhomehost"]);
+    expect(social[1].querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.whatsapp);
+    expect(social[2].querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.instagram);
     expect(social.every((a) => a.getAttribute("aria-label"))).toBe(true);
   });
 

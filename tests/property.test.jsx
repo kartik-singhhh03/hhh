@@ -193,7 +193,7 @@ describe("property page", () => {
     expect(page().textContent).not.toMatch(UNAPPROVED);
     const own = RAW[id].photos.map(({ url }) => url.split("?")[0]);
     expect(srcs(".pd-page").filter((src) => src.startsWith("http")).every((src) => own.includes(src.split("?")[0]))).toBe(true);
-    expect(page().innerHTML).not.toMatch(/localhost|wa\.me|mailto:/);
+    expect(page().innerHTML).not.toMatch(/localhost|wa\.me\/(?!971501522647\b)|mailto:/);
   });
 
   it("keeps each page's title and description its own, without unapproved text", async () => {

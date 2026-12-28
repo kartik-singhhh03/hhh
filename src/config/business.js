@@ -18,9 +18,8 @@ export const businessConfig = Object.freeze({
   commissionPercentage: pending(),
   // The number the company publishes on its own website, read on 28 December 2026.
   publicPhone: approved("+971501522647"),
-  // A mobile number is not proof of WhatsApp. When the client confirms the number, write
-  // approved("971…"), digits only. The floating button and all WhatsApp links then appear.
-  whatsappNumber: pending(),
+  // Digits only. The floating button and all WhatsApp links use it. Confirmed 28 December 2026.
+  whatsappNumber: approved("971501522647"),
   // Three addresses are in use: hello@, reservations@ and info@. None is confirmed.
   enquiryEmail: pending(),
   serviceAreas: pending(),
