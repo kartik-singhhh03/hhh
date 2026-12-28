@@ -199,19 +199,18 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .marquee .wave { width: clamp(30px, 2.8vw, 46px); height: auto; margin: .1em clamp(22px, 2.6vw, 44px) 0; }
 .marquee .loop-pause { bottom: 50%; transform: translateY(50%); }
 
-/* ---------- Company statement ---------- */
+/* ---------- Homepage introduction ---------- */
 .experience-section { background: var(--bg-main); }
-.experience-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(36px, 7vw, 120px); align-items: center; }
-.statement { margin-bottom: 36px; font-family: var(--font-serif); font-size: clamp(1.6rem, 1.05rem + 2.1vw, 3rem); font-weight: 400; line-height: 1.26; letter-spacing: -.012em; text-wrap: balance; color: var(--text-dark); }
-/* The statement darkens line by line while it is read, where the browser supports it. */
-@supports (animation-timeline: view()) {
-  .motion .statement { color: transparent; background: linear-gradient(var(--text-dark) 0 50%, var(--field-border) 62% 100%) 0 100% / 100% 260%; -webkit-background-clip: text; background-clip: text; animation: read linear both; animation-timeline: view(); animation-range: entry 40% cover 48%; }
-  @keyframes read { from { background-position: 0 100%; } to { background-position: 0 0; } }
-}
-.experience-photos { position: relative; padding: 0 0 clamp(48px, 7vw, 96px) clamp(28px, 5vw, 72px); }
-.experience-photo { aspect-ratio: 4 / 5; }
-.experience-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm) var(--curve) var(--radius-sm) var(--radius-sm); }
-.experience-photo-small { position: absolute; left: 0; bottom: 0; width: 52%; aspect-ratio: 4 / 3; object-fit: cover; border: 8px solid var(--white); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+.experience-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+.intro-title { margin-bottom: 20px; font-family: var(--font-serif); font-size: clamp(2rem, 1.35rem + 2.2vw, 3.125rem); font-weight: 400; line-height: 1.16; letter-spacing: -.015em; color: var(--text-dark); }
+.intro-title span { display: block; }
+.intro-text { max-width: 480px; margin-bottom: 32px; font-size: 1.0625rem; line-height: 1.7; color: var(--text-body); }
+.intro-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.intro-links a { min-height: 48px; padding: 0 24px; border-radius: var(--radius-sm); box-shadow: none; }
+.experience-photos { position: relative; width: 100%; max-width: 540px; margin-left: auto; padding: 0 0 clamp(32px, 4vw, 52px) clamp(28px, 4vw, 60px); }
+.experience-photo { aspect-ratio: 1; }
+.experience-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm) clamp(72px, 9vw, 130px) var(--radius-sm) var(--radius-sm); }
+.experience-photo-small { position: absolute; left: 0; bottom: 0; width: 42%; aspect-ratio: 4 / 3; object-fit: cover; border: 6px solid var(--white); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
 .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); margin-top: clamp(56px, 7vw, 104px); }
 .icon-disc { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-bottom: 18px; font-size: 28px; color: var(--accent-text); background: var(--bg-warm); border: 1px solid var(--warm); border-radius: 50% 50% 50% 8px; transition: border-radius .5s var(--ease), background-color .3s ease; }
 li:hover > .icon-disc { border-radius: 50%; background: var(--sand); }
@@ -331,7 +330,9 @@ li:hover > .icon-disc { border-radius: 50%; background: var(--sand); }
 }
 @media (max-width: 560px) { .owner-cta-section .actions > a { flex: 1 1 100%; } .trust-grid { grid-template-columns: minmax(0, 1fr) !important; } .trust-grid li { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; } .trust-grid .icon-disc { grid-row: span 2; width: 56px; height: 56px; margin: 0; } }
 @media (max-width: 1000px) { .trust-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 860px) { .experience-wrap { grid-template-columns: minmax(0, 1fr); } .experience-photo { aspect-ratio: 5 / 4; } }
+@media (max-width: 860px) { .experience-wrap { grid-template-columns: minmax(0, 1fr); } .experience-photos { max-width: none; } .experience-photo { aspect-ratio: 5 / 4; } }
+@media (max-width: 480px) { .intro-links a { flex: 1 1 100%; } }
+@media (max-width: 350px) { .intro-title { font-size: 1.7rem; } }
 
 /* ---------- Closing choice: two doors ---------- */
 .contact-section { padding: clamp(14px, 1.6vw, 24px) clamp(14px, 1.6vw, 24px) 0; background: var(--bg-main); }

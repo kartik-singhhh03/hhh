@@ -2,17 +2,21 @@ import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 import Trust from "./Trust";
 
-/** Who the company is, in one large statement beside two of its homes. */
+/** Who the company is, in a few words beside two photos of its homes. */
 export default function Experience() {
   return (
     <section className="experience-section" id="experience" aria-labelledby="experience-title">
       <div className="container">
         <div className="experience-wrap">
           <div className="experience-text">
-            <h2 className="statement" id="experience-title">
-              Holiday Home Host manages holiday homes in Ras Al Khaimah, for guests who are looking for a place to stay and for owners who want their property looked after.
+            <h2 className="intro-title" id="experience-title">
+              <span>Exceptional stays.</span> <span>Thoughtfully managed.</span>
             </h2>
-            <Link to="/about" className="btn-outline">About us</Link>
+            <p className="intro-text">Discover thoughtfully managed holiday homes in Ras Al Khaimah, designed for memorable stays and effortless ownership.</p>
+            <div className="intro-links">
+              <Link to="/search" className="btn-primary-dark">Explore Our Homes</Link>
+              <Link to="/property-owners" className="btn-outline">For Property Owners</Link>
+            </div>
           </div>
           <div className="experience-photos">
             <Reveal className="experience-photo">
