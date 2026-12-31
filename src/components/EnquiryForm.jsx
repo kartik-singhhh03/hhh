@@ -10,6 +10,8 @@ import "./EnquiryForm.css";
 
 const PHONE = getApprovedBusinessValue("publicPhone");
 
+const EMAIL = getApprovedBusinessValue("generalEmail");
+
 const NOT_SENT = "We could not confirm that your message was sent. Please try again, or call us.";
 const NOT_AVAILABLE = `Your message was not sent, because our enquiry form is temporarily unavailable. Your text is still here. You can also call us on ${formatPhone(PHONE)}.`;
 const TOO_MANY = "You have sent several messages in a short time. Please wait a few minutes, or call us.";
@@ -25,6 +27,7 @@ function PhoneFallback({ children }) {
     <div className="enquiry-status" role="status">
       <p>{children}</p>
       <a className="btn-primary-dark" href={`tel:${PHONE}`}>Call {formatPhone(PHONE)}</a>
+      <a className="btn-outline" href={`mailto:${EMAIL}`}>Email us</a>
     </div>
   );
 }
@@ -167,7 +170,7 @@ export default function EnquiryForm({ kind }) {
 
   if (status === "checking") return <div className="property-skeleton enquiry-loading" role="status" aria-label="Loading form" />;
   if (status === "unavailable") {
-    return <PhoneFallback>Our enquiry form is temporarily unavailable. Please call us and we will be happy to help.</PhoneFallback>;
+    return <PhoneFallback>Our enquiry form is temporarily unavailable. Please call or email us and we will be happy to help.</PhoneFallback>;
   }
   if (status === "sent") {
     return (

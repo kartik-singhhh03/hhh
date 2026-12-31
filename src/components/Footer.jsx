@@ -46,10 +46,11 @@ const FOOTER_SECTIONS = [
     title: "Contact",
     items: [
       ...getContactDetails().map(({ id, href, text }) => ({ href, label: id === "instagram" ? `Instagram ${text}` : id === "whatsapp" ? `WhatsApp ${text}` : text })),
-      { type: "text", label: "Ras Al Khaimah, United Arab Emirates" },
     ],
   },
 ];
+
+const licence = getApprovedBusinessValue("licence");
 
 export default function Footer() {
   const [openSection, setOpenSection] = useState(null);
@@ -75,7 +76,7 @@ export default function Footer() {
               Holiday homes for guests, and holiday home management for property owners in Ras Al Khaimah.
             </p>
             <div className="footer-social">
-              {getContactDetails().map(({ id, icon, label, href }) => (
+              {getContactDetails().filter(({ id }) => id !== "email-bookings").map(({ id, icon, label, href }) => (
                 <a key={id} href={href} className="social-icon" aria-label={`Holiday Home Host: ${label}`} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>
                   <Icon name={icon} />
                 </a>
@@ -107,16 +108,22 @@ export default function Footer() {
                       </li>
                     ))
                   : section.items.map((item) => (
-                      <li key={item.label} className={item.href ? undefined : "footer-text"}>
-                        {item.href
-                          ? <a href={item.href} {...(item.href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>{item.label}</a>
-                          : item.label}
+                      <li key={item.href}>
+                        <a href={item.href} {...(item.href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>{item.label}</a>
                       </li>
                     ))}
               </ul>
             </div>
           ))}
         </div>
+        {licence ? (
+          <address className="footer-company">
+            <strong>{getApprovedBusinessValue("legalName")}</strong>
+            <span>{licence.authority}</span>
+            <span className="footer-licence">Trade License No.: {licence.number}</span>
+            <span>{licence.place}</span>
+          </address>
+        ) : null}
         <div className="footer-bottom">
           <span>&copy; 2026 {getApprovedBusinessValue("legalName")}. All rights reserved.</span>
           {/* A legal page is linked only when its approved text exists. */}

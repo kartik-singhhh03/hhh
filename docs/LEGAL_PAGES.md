@@ -9,7 +9,7 @@ shows "page not found" and nothing links to it.
 | Cancellation and refund policy | `/cancellation-policy` | Waiting for approved text. It must match the policy that Lodgify shows at checkout | **Yes**, or a decision to rely on the Lodgify checkout alone |
 | Website terms | `/website-terms` | Waiting for approved text | To be decided by the client's adviser |
 | Cookie policy | `/cookie-policy` | Waiting. First list the cookies the site and its services really set | To be decided by the client's adviser |
-| Licence information | `/licence` | Waiting for the licence number, its wording and permission to publish | To be decided by the client |
+| Licence information | `/licence` | The company registration is confirmed and shown in the footer. A page of its own waits for permits of the homes, if there are any | To be decided by the client |
 | Guest booking terms | `/booking-terms` | Published. It explains where to find the terms and is not the terms | Final terms are missing |
 | Security deposit | `/security-deposit` | Published in approved general words, without an amount | Final policy is missing |
 

@@ -9,7 +9,7 @@ export default function ContactDetails() {
         <Icon name="location_on" className="contact-detail-icon" />
         <div className="contact-detail-text"><strong>Location</strong>Ras Al Khaimah, United Arab Emirates</div>
       </div>
-      {getContactDetails().map(({ id, icon, label, text, href }) => (
+      {getContactDetails({ all: true }).map(({ id, icon, label, text, href }) => (
         <div className="contact-detail" key={id}>
           <Icon name={icon} className="contact-detail-icon" />
           <div className="contact-detail-text">

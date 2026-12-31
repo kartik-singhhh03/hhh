@@ -55,8 +55,9 @@ No percentage is shown now. The site uses one neutral notice, `FEE_NOTICE` in
 
 | Detail | Status |
 |---|---|
-| +971 50 152 2647 | Shown. Published on the company's website |
-| hello@, reservations@ and info@holidayhomehost.ae | Not shown. All three were in use and none is confirmed |
-| WhatsApp | Not shown. The company's website (read again on 28 December 2026) has no WhatsApp link. See `PRODUCTION.md` |
+| +971 50 152 2647, +971 58 501 8581 | Shown. Confirmed on 31 December 2026 |
+| info@, reservations@, aline@ and fadi@holidayhomehost.ae | Shown. Confirmed on 31 December 2026. hello@ was not confirmed and is not used |
+| WhatsApp | +971 58 501 8581. Confirmed on 31 December 2026 |
+| Company registration | In the footer, in the client's exact words. No badge, no further certification |
 | Instagram | Shown. Linked from the company's website |
 | LinkedIn | Removed from the page head. Not verified |

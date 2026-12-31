@@ -3,8 +3,7 @@
 ## What is left, in this order
 
 **Client, in writing:** privacy policy; website terms; cancellation, payment and deposit
-terms; fees and the passport process (`PENDING_PROPERTY_CONTENT.md`); licence number and
-wording; the mailbox for enquiries; whether +971 50 152 2647 is on WhatsApp; permission for
+terms; fees and the passport process (`PENDING_PROPERTY_CONTENT.md`); permission for
 the photos; the short property texts.
 
 Every open question, with its place in the code: `PENDING_CLIENT_APPROVALS.md`.
@@ -13,7 +12,8 @@ Every open question, with its place in the code: `PENDING_CLIENT_APPROVALS.md`.
 (`RESEND_SETUP.md`); the environment variables below; the domain and its www redirect; the
 firewall rules; one test booking path on the live address up to Lodgify's checkout page.
 
-State of 28 December 2026. Nothing in this list was changed on a live account.
+State of 31 December 2026. The phone numbers, WhatsApp, email addresses and the company
+registration are confirmed and live in `src/config/business.js`. Nothing in this list was changed on a live account.
 
 ## Fresh start in the client's accounts
 
@@ -51,7 +51,8 @@ The company's own commit history starts at step 4. Keep the old repository as a 
 | Name | Needed for | Note |
 |---|---|---|
 | `LODGIFY_API_KEY` | Prices, calendar, booking | Mark as sensitive |
-| `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM` | Enquiry forms | All three, and only after the privacy policy is published. See `RESEND_SETUP.md` |
+| `RESEND_API_KEY`, `ENQUIRY_FROM` | Enquiry forms | Both, and only after the privacy policy is published. See `RESEND_SETUP.md` |
+| `ENQUIRY_TO` | Tests only | Leave it empty in production. It sends every enquiry to one other mailbox |
 
 `node scripts/check-env.mjs` checks the values in `.env.local` without showing them.
 
@@ -99,15 +100,9 @@ new name when it must change at once.
 
 ## WhatsApp
 
-The button is finished and switched off. The company's website lists the phone number but
-no WhatsApp. After the client confirms the number, change one line in
-`src/config/business.js`:
-
-    whatsappNumber: approved("971…"), // digits only
-
-The floating button, footer, contact page and host section then show it. Update the tests
-"stays off while the number is not confirmed" (`production.test.jsx`) and "keeps WhatsApp
-and email inactive" (`business.test.jsx`), and the WhatsApp lines in `guest.test.jsx`.
+The button and all WhatsApp links use +971 58 501 8581, confirmed on 31 December 2026. Test
+the link once on a phone after the deployment. To change the number, change `whatsappNumber`
+in `src/config/business.js`, digits only. The tests name the number, so they need it too.
 
 ## Social previews
 

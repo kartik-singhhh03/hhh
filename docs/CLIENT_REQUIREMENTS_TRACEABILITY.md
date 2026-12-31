@@ -1,6 +1,6 @@
 # Client requirements
 
-State of 28 December 2026.
+State of 31 December 2026.
 
 **Source.** The project holds no separate brief written by the client. The client's own words
 appear as quoted feedback in the first audit brief. This list covers that feedback, the
@@ -25,10 +25,10 @@ Phases 5 to 10 were added. It must be repeated.
 | A3 | Chosen dates are checked in Lodgify; a clear message when taken | Live calendar per home, rules for minimum stay and check-in, second check before checkout | `AvailabilityCalendar.jsx`, `availabilityService.mjs` | COMPLETE | Live; all 90 nights of each home compared with Lodgify's own calendar | – |
 | A4 | Correct prices in AED, no wrong conversion | `original_min_price` only. AED 136, 209 and 429 | `lib/shared/money.mjs`, `normalizeProperty.mjs` | COMPLETE | Live; tests | – |
 | A5 | Each home has its own booking link | Link built from the home's own ID, checked by server and browser | `lib/shared/checkoutUrl.mjs` | COMPLETE | Live; tests; browser for all three | – |
-| A6 | One contact number everywhere | One source for contact details | `src/config/business.js` | COMPLETE | Tests on all pages | Client confirms the number |
-| A7 | WhatsApp link opens WhatsApp | `https://wa.me/…` button and links, switched off | `WhatsAppButton.jsx`, `src/lib/whatsapp.js` | BLOCKED | Tests and browser with a test setting | Client confirms the number |
+| A6 | One set of contact details everywhere | Two phones, WhatsApp and four addresses from one source | `src/config/business.js` | COMPLETE | Confirmed by the client; tests on all pages | – |
+| A7 | WhatsApp link opens WhatsApp | `https://wa.me/971585018581` in the button and all links | `WhatsAppButton.jsx`, `src/lib/whatsapp.js` | COMPLETE | Confirmed by the client; tests; browser | Open it once on a phone |
 | A8 | Privacy policy and terms are not empty | Page structure ready, unpublished, no dead links | `src/content/legalPages.js` | BLOCKED | Tests | Approved texts |
-| A9 | Licence link leads to information | Dead link removed, page ready and unpublished | `/licence` | BLOCKED | Tests | Licence details |
+| A9 | Licence information | Registration, authority and licence number in the footer of every page | `Footer.jsx` | COMPLETE | Confirmed by the client; tests on all pages | Permits of single homes, if there are any |
 | A10 | No Dubai or DTCM wording | Removed; Ras Al Khaimah wording | Owner pages, calculator | COMPLETE | Tests search every page | – |
 | A11 | Not "exclusively on Hayat Island" | Reworded | `/about` | COMPLETE | Tests | – |
 | A12 | Commission 20% or 15% | No percentage published. One neutral notice | `ownerContent.js`, `BUSINESS_CLAIMS.md` | BLOCKED | Tests refuse both figures | Client decides |
@@ -74,7 +74,7 @@ as prices.
 
 | # | Requirement | Where | Status | Evidence | Remaining |
 |---|---|---|---|---|---|
-| D1 | Homepage, calm coastal style, same colours, clear ways for guests and owners | `/` | COMPLETE | Browser at 22 sizes; accepted after Phase 7C | – |
+| D1 | Homepage, calm coastal style, brand colours, clear ways for guests and owners | `/`, colours in `src/styles.css` | COMPLETE | Browser; tests of the palette and its contrast | – |
 | D2 | Guest FAQ, six groups | `/guest-faq` | COMPLETE | Tests | Answers that wait for policies point to the checkout |
 | D3 | How to book, five steps | `/#how-to-book`, `/guest-faq` | COMPLETE | Tests | – |
 | D4 | Booking terms | `/booking-terms` | BLOCKED | Tests: no invented term | Approved terms |
@@ -105,7 +105,7 @@ as prices.
 | F1 | Home, Our Properties, For Owners (Commission, Services, How It Works, ROI Calculator), About Us, Explore RAK, Contact, Book Your Stay | Exactly this order. The owner menu also holds its overview and Post-Handover Services. The guest pages moved into "Our Properties" | `Navbar.jsx` | COMPLETE | Tests; browser | – |
 | F2 | Every link and button leads somewhere | No dead links or empty pages | All pages | COMPLETE | Tests follow all internal links | – |
 | F3 | Enquiries: general, guest, owner, partner, post-handover | Three forms, choices filled in by the link | `EnquiryForm.jsx`, `lib/shared/enquiry.mjs` | COMPLETE | Tests; browser | – |
-| F4 | Real delivery through Resend, to the company and the visitor | Server code finished | `lib/enquiry/` | BLOCKED | Tests and browser with a stand-in. **No real email was sent** | Account, domain, mailbox |
+| F4 | Real delivery through Resend, to the company and the visitor | Server code finished | `lib/enquiry/` | BLOCKED | Tests and browser with a stand-in. **No real email was sent** | Account, domain, sender address. The mailboxes are confirmed: reservations@ for stays, info@ for the rest |
 | F5 | Never a false success; retry; no duplicates | "Sent" only after Resend accepts | `handler.mjs` | COMPLETE | Tests; browser | – |
 | F6 | Checks, spam and abuse protection | Limits, hidden field, origin check | `handler.mjs` | PARTIAL | Tests | Limits count per server instance. Add firewall rules |
 | F7 | No public enquiries before the approved privacy policy | The public website refuses until the page is published | `handler.mjs`, `api/enquiry.js` | COMPLETE | Tests | Privacy policy |

@@ -400,7 +400,8 @@ describe("booking journey", () => {
   });
 
   describe("calendar", () => {
-    const taken = { lodgify: (path) => (path === "/v2/availability/848600" ? json(availabilityAnswer(848600, [period(today, day(4), 1), period(day(5), day(9), 0), period(day(10), day(40), 1), period(day(41), day(89), 0, 77)])) : null) };
+    // The usual rates have a longer minimum stay on one fixed date, which "in 3 days" sometimes hits.
+    const taken = { lodgify: (path, q) => (path === "/v2/rates/calendar" ? json(rateCalendar(q.get("StartDate"), q.get("EndDate"), { minStay: () => 2 })) : path === "/v2/availability/848600" ? json(availabilityAnswer(848600, [period(today, day(4), 1), period(day(5), day(9), 0), period(day(10), day(40), 1), period(day(41), day(89), 0, 77)])) : null) };
     const label = (n) => (show(day(n)), cell(day(n)).getAttribute("aria-label"));
 
     it("allows no booking while it loads", () => {

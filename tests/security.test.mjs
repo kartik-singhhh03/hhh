@@ -296,7 +296,7 @@ describe("business configuration", () => {
     expect(getApprovedBusinessValue("founderName")).toBe("Daria");
     expect(getApprovedBusinessValue("legalName")).toBe("Holiday Home Host FZ-LLC");
     for (const [key, entry] of Object.entries(businessConfig)) {
-      if (!["legalName", "founderName", "publicPhone", "whatsappNumber", "instagramUrl"].includes(key)) expect(entry, key).toEqual({ status: "pending", value: null });
+      if (!["legalName", "founderName", "publicPhone", "secondaryPhone", "whatsappNumber", "generalEmail", "bookingEmail", "otherEmails", "licence", "instagramUrl"].includes(key)) expect(entry, key).toEqual({ status: "pending", value: null });
     }
     expect(JSON.stringify(businessConfig)).not.toMatch(/layla/i);
     expect(() => getApprovedBusinessValue("typo")).toThrow();

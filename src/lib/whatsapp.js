@@ -7,4 +7,4 @@ export function buildWhatsAppUrl(number, message) {
 }
 
 /** The first message. The visitor can change it before sending. */
-export const WHATSAPP_GREETING = "Hello Holiday Home Host! I'd like to know more about your holiday homes.";
+export const WHATSAPP_GREETING = "Hello Holiday Home Host! I'd like to enquire about your holiday homes.";

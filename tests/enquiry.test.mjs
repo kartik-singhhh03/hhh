@@ -89,7 +89,7 @@ describe("the privacy policy gate", () => {
 describe("GET /api/enquiry", () => {
   it.each([
     ["everything is set", ENV, true], ["nothing is set", {}, false],
-    ["the recipient is missing", { ...ENV, ENQUIRY_TO: "" }, false], ["the sender is missing", { ...ENV, ENQUIRY_FROM: undefined }, false],
+    ["no other recipient is given", { ...ENV, ENQUIRY_TO: "" }, true], ["the other recipient is misspelt", { ...ENV, ENQUIRY_TO: "team" }, false], ["the sender is missing", { ...ENV, ENQUIRY_FROM: undefined }, false],
     ["the key is a placeholder", { ...ENV, RESEND_API_KEY: "your-key" }, false], ["two recipients are given", { ...ENV, ENQUIRY_TO: "a@b.cc,d@e.ff" }, false],
     ["only the old browser setting exists", { VITE_FORMSPREE_ENDPOINT: "https://formspree.io/f/abc" }, false],
   ])("when %s", async (_name, env, available) => {
@@ -99,6 +99,21 @@ describe("GET /api/enquiry", () => {
     expect(headers["cache-control"]).toBe("no-store");
     expect(text).not.toMatch(/re_|company\.example/);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("recipients", () => {
+  const own = { ...ENV, ENQUIRY_TO: "" };
+  it.each([["Booking a Stay", "reservations@holidayhomehost.ae"], ["General Enquiry", "info@holidayhomehost.ae"]])("sends \"%s\" to %s, and the visitor's reply too", async (topic, address) => {
+    const { post, emails } = setup({ env: own });
+    expect((await post({ ...CONTACT, topic })).status).toBe(200);
+    expect(emails()[0].to).toEqual([address]);
+    expect(emails()[1]).toMatchObject({ to: [CONTACT.email], reply_to: address });
+  });
+  it("lets a test mailbox take everything", async () => {
+    const { post, emails } = setup();
+    await post({ ...CONTACT, topic: "Booking a Stay" });
+    expect(emails()[0].to).toEqual([ENV.ENQUIRY_TO]);
   });
 });
 

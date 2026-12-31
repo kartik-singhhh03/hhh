@@ -159,26 +159,44 @@ describe("claims", () => {
   it("makes none in the page head", () => {
     const head = readFileSync("index.html", "utf8").split("<style>")[0];
     for (const claim of FORBIDDEN) expect(head).not.toMatch(claim);
-    expect(head).not.toMatch(/linkedin\.com|@holidayhomehost\.ae|streetAddress/);
+    expect(head).not.toMatch(/linkedin\.com|(?<!"info)@holidayhomehost\.ae|streetAddress/);
   });
 });
 
 describe("contact details", () => {
   it.each(SITE)("%s shows only approved ones", async (path) => {
     await open(path);
-    expect(document.body.innerHTML).not.toMatch(/mailto:|@holidayhomehost\.ae|wa\.me\/(?!971501522647\b)|linkedin|facebook\.com|formspree/i);
+    expect(document.body.innerHTML).not.toMatch(/\b(?!info@|reservations@|aline@|fadi@)[\w.]+@holidayhomehost\.ae|wa\.me\/(?!971585018581\b)|linkedin|facebook\.com|formspree/i);
     const phones = [...document.querySelectorAll('a[href^="tel:"]')];
     expect(phones.length).toBeGreaterThan(0);
     for (const link of phones) {
-      expect(link.getAttribute("href")).toBe("tel:+971501522647");
+      expect(["tel:+971501522647", ...(path === "/contact" ? ["tel:+971585018581"] : [])]).toContain(link.getAttribute("href"));
       expect(link.textContent).not.toMatch(/whatsapp/i);
     }
   });
-  it("uses the confirmed WhatsApp number, and keeps email inactive until it is approved", () => {
-    const { whatsappNumber, enquiryEmail } = businessConfig;
-    expect(whatsappNumber).toEqual({ status: "approved", value: "971501522647" });
-    expect(enquiryEmail.status).toBe("pending");
-    expect(getContactDetails().map(({ id }) => id)).toEqual(["phone", "whatsapp", "instagram"]);
+  it("uses the details that the client confirmed", () => {
+    expect(businessConfig.whatsappNumber).toEqual({ status: "approved", value: "971585018581" });
+    expect(getContactDetails().map(({ href }) => href)).toEqual(["tel:+971501522647", "https://wa.me/971585018581", "mailto:info@holidayhomehost.ae", "mailto:reservations@holidayhomehost.ae", "https://www.instagram.com/holidayhomehost"]);
+  });
+  it("lists both phones, the WhatsApp chat and all four addresses on the contact page", async () => {
+    await open("/contact");
+    const rows = [...main().querySelectorAll(".contact-detail")].map((row) => [row.querySelector("strong").textContent, row.querySelector("a")?.getAttribute("href")]);
+    expect(rows).toEqual([
+      ["Location", undefined], ["Phone", "tel:+971501522647"], ["Second phone", "tel:+971585018581"], ["WhatsApp chat", "https://wa.me/971585018581"],
+      ["General enquiries", "mailto:info@holidayhomehost.ae"], ["Bookings and reservations", "mailto:reservations@holidayhomehost.ae"],
+      ["Email", "mailto:aline@holidayhomehost.ae"], ["Email", "mailto:fadi@holidayhomehost.ae"], ["Instagram", "https://www.instagram.com/holidayhomehost"],
+    ]);
+  });
+  it.each([...SITE, "/no-such-page"])("%s closes with the company registration", async (path) => {
+    await open(path);
+    expect([...document.querySelector("footer .footer-company").children].map((el) => el.textContent)).toEqual([
+      "Holiday Home Host FZ-LLC", "Licensed by Ras Al Khaimah Economic Zone (RAKEZ)", "Trade License No.: 45032334", "Ras Al Khaimah, United Arab Emirates",
+    ]);
+  });
+  it("keeps contact details in one file", () => {
+    for (const file of readdirSync("src", { recursive: true }).filter((name) => /\.jsx?$/.test(name) && !/config.business\.js$|data.featuredProperties\.js$/.test(name))) {
+      expect(readFileSync(`src/${file}`, "utf8"), file).not.toMatch(/501522647|585018581|50 152 2647|58 501 8581|\w@holidayhomehost\.ae/);
+    }
   });
 });
 
@@ -188,6 +206,7 @@ describe("enquiry forms", () => {
     expect(await screen.findByText(/enquiry form is temporarily unavailable/)).toBeTruthy();
     expect(document.querySelector("form")).toBeNull();
     expect(within(main()).getAllByRole("link", { name: /\+971 50 152 2647/ }).length).toBeGreaterThan(0);
+    expect(within(main()).getByRole("link", { name: "Email us" }).getAttribute("href")).toBe("mailto:info@holidayhomehost.ae");
   });
   it.each([["/contact", ["Full name", "Email address", "Enquiry type", "Message"]], ["/property-owners", ["Full name", "Email address"]], ["/partnerships", ["Full name", "Email address", "Type of business", "How would you like to work together?"]]])("%s labels every field and requires only what is needed", async (path, required) => {
     serve(true);

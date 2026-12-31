@@ -29,7 +29,7 @@ Server-side only, in `.env.local` or in Vercel. Never with a `VITE_` prefix.
 | Name | Needed for |
 |---|---|
 | `LODGIFY_API_KEY` | Homes, prices, availability, booking |
-| `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM` | Enquiry forms. Until then the forms give the phone number |
+| `RESEND_API_KEY`, `ENQUIRY_FROM` | Enquiry forms. Until then the forms give the phone number. `ENQUIRY_TO` is optional, for tests |
 
 ## Where things are
 

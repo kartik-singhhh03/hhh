@@ -25,7 +25,7 @@ vi.mock("../src/config/business.js", async (load) => {
   return { ...real, getApprovedBusinessValue: (key) => (key === "whatsappNumber" && approval.whatsapp !== undefined ? approval.whatsapp : real.getApprovedBusinessValue(key)) };
 });
 
-const NUMBER = "971501522647";
+const NUMBER = "971585018581";
 const read = (path) => readFileSync(path, "utf8");
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(`${dir}/${name}`).isDirectory() ? walk(`${dir}/${name}`) : [`${dir}/${name}`]));
 const open = async (path) => {
@@ -69,7 +69,7 @@ describe("floating WhatsApp button", () => {
     const link = screen.getByRole("link", { name: "Chat with us on WhatsApp" });
     const url = new URL(link.href);
     expect(url.origin + url.pathname).toBe(`https://wa.me/${NUMBER}`);
-    expect(url.searchParams.get("text")).toBe("Hello Holiday Home Host! I'd like to know more about your holiday homes.");
+    expect(url.searchParams.get("text")).toBe("Hello Holiday Home Host! I'd like to enquire about your holiday homes.");
     expect(link.getAttribute("href")).not.toMatch(/ /);
     expect([link.target, link.rel]).toEqual(["_blank", "noopener noreferrer"]);
     expect(link.querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.whatsapp);
@@ -129,11 +129,11 @@ describe("icons", () => {
 
   it("shows the companies' own marks, with approved destinations only", async () => {
     await open("/");
-    const social = [...document.querySelectorAll(".footer-social a")];
-    expect(social.map((a) => a.href)).toEqual(["tel:+971501522647", `https://wa.me/${NUMBER}`, "https://www.instagram.com/holidayhomehost"]);
-    expect(social[1].querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.whatsapp);
-    expect(social[2].querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.instagram);
-    expect(social.every((a) => a.getAttribute("aria-label"))).toBe(true);
+    const mark = (name) => document.querySelector(`.footer-social a[aria-label*="${name}"]`);
+    expect(mark("WhatsApp").href).toBe(`https://wa.me/${NUMBER}`);
+    expect(mark("WhatsApp").querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.whatsapp);
+    expect(mark("Instagram").href).toBe("https://www.instagram.com/holidayhomehost");
+    expect(mark("Instagram").querySelector("path").getAttribute("d")).toBe(BRAND_ICONS.instagram);
   });
 
   it("has a shape for every icon that the site names", () => {

@@ -272,11 +272,12 @@ describe("server settings", () => {
   it("accepts a complete setup, and one without enquiries", () => {
     expect(checkEnv(full)).toEqual({ booking: true, enquiries: true, problems: [] });
     expect(checkEnv({ LODGIFY_API_KEY: full.LODGIFY_API_KEY })).toEqual({ booking: true, enquiries: false, problems: [] });
+    expect(checkEnv({ ...full, ENQUIRY_TO: undefined })).toEqual({ booking: true, enquiries: true, problems: [] }); // the approved addresses are used
   });
   it("names what is missing or public, and never shows a value", () => {
-    const { problems } = checkEnv({ ...full, LODGIFY_API_KEY: " ", ENQUIRY_TO: "", VITE_RESEND_API_KEY: "re_TESTONLY_99999" });
+    const { problems } = checkEnv({ ...full, LODGIFY_API_KEY: " ", ENQUIRY_FROM: "", VITE_RESEND_API_KEY: "re_TESTONLY_99999" });
     expect(problems).toHaveLength(3);
-    expect(problems.join()).toMatch(/LODGIFY_API_KEY is missing.*ENQUIRY_TO.*VITE_RESEND_API_KEY would be public/);
+    expect(problems.join()).toMatch(/LODGIFY_API_KEY is missing.*ENQUIRY_FROM.*VITE_RESEND_API_KEY would be public/);
     expect(checkEnv({ ...full, ENQUIRY_FROM: "not an address" }).problems.join()).toMatch(/not written correctly/);
     expect(problems.join()).not.toMatch(/TESTONLY|example/);
   });

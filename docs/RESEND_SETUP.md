@@ -1,13 +1,17 @@
 # Resend setup
 
-The enquiry forms are finished. They start to work when three values are set. No source
+The enquiry forms are finished. They start to work when two values are set. No source
 code has to be changed.
 
 | Name | What it is | Example of the form (not a real value) |
 |---|---|---|
 | `RESEND_API_KEY` | Key from the company's Resend account | `re_…` |
-| `ENQUIRY_TO` | The approved company mailbox that receives enquiries. One address | `name@company-domain` |
 | `ENQUIRY_FROM` | A sender address on a domain that is verified in Resend | `website@verified-domain` |
+| `ENQUIRY_TO` | Optional, for tests: one mailbox that gets every enquiry instead of the company | `you@your-domain` |
+
+The company's mailboxes are in `src/config/business.js`. "Booking a Stay" goes to
+reservations@holidayhomehost.ae, everything else to info@holidayhomehost.ae. When a visitor
+replies to the confirmation, the reply goes to the same mailbox.
 
 Never put `VITE_` in front of these names: Vite would copy the value into the public site.
 While one is missing or malformed, visitors see a notice and the phone number instead of
@@ -15,11 +19,11 @@ the form.
 
 **Publish the approved privacy policy first** (`LEGAL_PAGES.md`). The forms collect
 personal information. On the public website (Vercel "Production") they therefore stay off
-until `/privacy-policy` has its approved text, even when all three values are set. A preview
+until `/privacy-policy` has its approved text, even when the values are set. A preview
 deployment and your own computer are not affected, so everything can be tested before.
 The rule is in `lib/enquiry/handler.mjs` and relies on `VERCEL_ENV`, which Vercel sets by
 itself. Another host would need its own rule.
- The link to the policy appears under each form by itself.
+The link to the policy appears under each form by itself.
 
 ## 1. Account
 
@@ -55,27 +59,28 @@ is shown once. Put it straight into Vercel or `.env.local`, never into a message
 
 ## 4. Local test
 
-1. Add the three values to `.env.local` in the project folder. Git ignores this file.
+1. Add the values to `.env.local` in the project folder. Git ignores this file.
 2. Stop `npm run dev` and start it again.
 3. Open `http://localhost:5173/api/enquiry`. It must say `"available":true`.
-4. Send one message from `/contact` with an address of your own. **This sends real emails.**
+4. Send one message from `/contact` with an address of your own. **This sends real
+   emails, to the company's mailboxes unless `ENQUIRY_TO` holds one of yours.**
 
 ## 5. Vercel
 
-1. Project > Settings > Environment Variables. Add the three names. Choose "Preview" first. Mark the key as sensitive.
+1. Project > Settings > Environment Variables. Add the names. Choose "Preview" first, with your own mailbox in `ENQUIRY_TO`. Mark the key as sensitive.
 2. Redeploy. New values only reach new deployments.
 3. Test on the preview address (section 6).
-4. Publish the approved privacy policy. Then add the values for "Production" and redeploy.
+4. Publish the approved privacy policy. Then add the values for "Production", without `ENQUIRY_TO`, and redeploy.
 
 ## 6. Test list
 
 | Step | Expected |
 |---|---|
 | `/contact`, `/property-owners`, `/partnerships`: send one message each | "Your message has been sent." |
-| Company mailbox | One email per message, with type, time and all fields |
+| Company mailboxes | One email per message, with type, time and all fields. A "Booking a Stay" message arrives at reservations@, the others at info@ |
 | Press "Reply" in it | The answer goes to the visitor |
 | Visitor mailbox | "We have received your enquiry", also not in the spam folder |
-| Remove `ENQUIRY_TO`, redeploy the preview | The form gives way to the phone number |
+| Remove `ENQUIRY_FROM`, redeploy the preview | The form gives way to the phone number |
 
 ## How it works
 

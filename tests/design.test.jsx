@@ -181,10 +181,10 @@ it("shows the homes with live prices in the hero, and a headline that reads as o
 it("has the footer panel with verified content only", async () => {
   await open("/about");
   const panel = document.querySelector("footer .footer-panel");
-  expect([...panel.querySelectorAll(".footer-social a")].map((a) => a.getAttribute("href"))).toEqual(["tel:+971501522647", "https://wa.me/971501522647", "https://www.instagram.com/holidayhomehost"]);
+  expect([...panel.querySelectorAll("#footer-panel-contact-info a")].map((a) => a.getAttribute("href"))).toEqual(["tel:+971501522647", "https://wa.me/971585018581", "mailto:info@holidayhomehost.ae", "mailto:reservations@holidayhomehost.ae", "https://www.instagram.com/holidayhomehost"]);
   expect([...panel.querySelectorAll(".footer-legal a")].map((a) => a.getAttribute("href"))).toEqual(["/booking-terms", "/security-deposit"]);
   expect(panel.textContent).toContain("Holiday Home Host FZ-LLC");
-  expect(panel.textContent).not.toMatch(/licensed|privacy|terms of service|@holidayhomehost\.ae/i);
+  expect(panel.textContent).not.toMatch(/certified|accredited|DTCM|Dubai|privacy|terms of service/i);
 });
 
 it("shows no founder photo until it is approved", async () => {
@@ -202,7 +202,11 @@ it("offers the calendar on phones beside the price", async () => {
 
 describe("colours", () => {
   const css = readFileSync("src/styles.css", "utf8");
-  const token = (name) => new RegExp(`--${name}:\\s*(#[\\dA-F]{6})`, "i").exec(css)[1];
+  const token = (name) => {
+    const [, value] = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
+    const other = /^var\(--([\w-]+)\)$/.exec(value);
+    return other ? token(other[1]) : value;
+  };
   const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
     .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => {
@@ -210,14 +214,17 @@ describe("colours", () => {
     return (light + 0.05) / (dark + 0.05);
   };
   it("keep the brand palette", () => {
-    expect(["primary", "primary-dark", "secondary", "warm", "sand", "sand-soft", "bg-soft", "text-dark", "text-body"].map(token))
-      .toEqual(["#BFE8F1", "#90CBDC", "#6CA9B5", "#E7D5B8", "#F4E9D7", "#FBF8F2", "#F4FBFD", "#1C3240", "#3D5A65"]);
+    expect(["color-primary", "color-secondary", "color-accent-light", "color-action", "color-deep", "color-text"].map(token))
+      .toEqual(["#F7F7E9", "#E7E1D3", "#8FBBC1", "#2D7D8A", "#15333B", "#202426"]);
+    expect(["color-background", "color-surface", "color-heading", "color-button-primary"].map(token)).toEqual(["#F7F7E9", "#E7E1D3", "#202426", "#2D7D8A"]);
   });
   it.each(["text-dark", "text-body", "text-muted", "accent-text"])("%s is readable on every background", (text) => {
-    for (const background of ["white", "bg-soft", "sand-soft"]) expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5);
+    for (const background of ["color-background", "color-surface", "color-surface-soft", "color-surface-raised"]) expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5);
   });
   it("buttons and form borders are easy to see", () => {
-    expect(contrast("text-dark", "primary-dark")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast("field-border", "white")).toBeGreaterThanOrEqual(3);
+    for (const background of ["color-button-primary", "color-button-hover", "color-deep"]) expect(contrast("color-on-action", background), background).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("color-text", "color-accent-light")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("color-text", "color-accent-soft")).toBeGreaterThanOrEqual(4.5);
+    for (const line of ["color-field-border", "color-action", "color-focus"]) for (const background of ["color-background", "color-surface", "color-surface-raised"]) expect(contrast(line, background), `${line} on ${background}`).toBeGreaterThanOrEqual(3);
   });
 });

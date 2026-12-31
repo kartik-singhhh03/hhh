@@ -193,7 +193,7 @@ describe("property page", () => {
     expect(page().textContent).not.toMatch(UNAPPROVED);
     const own = RAW[id].photos.map(({ url }) => url.split("?")[0]);
     expect(srcs(".pd-page").filter((src) => src.startsWith("http")).every((src) => own.includes(src.split("?")[0]))).toBe(true);
-    expect(page().innerHTML).not.toMatch(/localhost|wa\.me\/(?!971501522647\b)|mailto:/);
+    expect(page().innerHTML).not.toMatch(/localhost|wa\.me\/(?!971585018581\b)|mailto:(?!info@|reservations@)/);
   });
 
   it("keeps each page's title and description its own, without unapproved text", async () => {
@@ -269,6 +269,7 @@ describe("property page", () => {
   it("shows no unapproved text on the homepage or in the menus", async () => {
     serve();
     await open("/");
+    document.querySelector(".footer-company").remove(); // the approved registration
     expect(document.body.textContent).not.toMatch(UNAPPROVED);
     expect([...document.querySelectorAll(".property-title")].map((n) => n.textContent).sort()).toEqual(HOMES.map(([, title]) => title).sort());
   });

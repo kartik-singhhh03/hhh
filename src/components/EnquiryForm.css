@@ -23,6 +23,7 @@
 .enquiry-form button:disabled { opacity: .7; cursor: default; }
 .enquiry-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .enquiry-status p { margin-bottom: 20px; font-size: var(--body); color: var(--text-dark); }
+.enquiry-status a { margin: 0 12px 12px 0; }
 .enquiry-status p:last-child { margin-bottom: 0; }
 .enquiry-status:focus { outline: 0; }
 .enquiry-privacy { margin-bottom: 16px; font-size: var(--small); color: var(--text-body); }
@@ -30,5 +31,5 @@
 .enquiry-loading { height: 260px; }
 @media (max-width: 640px) {
   .enquiry-form { grid-template-columns: minmax(0, 1fr); }
-  .enquiry-form button, .enquiry-status a { width: 100%; }
+  .enquiry-form button, .enquiry-status a { width: 100%; margin-right: 0; }
 }

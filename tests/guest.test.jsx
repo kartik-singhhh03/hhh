@@ -267,7 +267,7 @@ describe("navigation", () => {
       const href = link.getAttribute("href");
       expect(href, link.outerHTML).toBeTruthy();
       expect(href, link.outerHTML).not.toMatch(/^#?$/);
-      if (/^(?:https:|tel:\+971501522647$|mailto:)/.test(href)) continue;
+      if (/^(?:https:|tel:\+9715(?:01522647|85018581)$|mailto:(?:info|reservations|aline|fadi)@holidayhomehost\.ae$)/.test(href)) continue;
       const url = new URL(href, `http://site${path}`);
       expect(isRoute(url.pathname), href).toBe(true);
     }
@@ -325,7 +325,7 @@ describe("contact", () => {
       serve();
       await open(path);
       if (path.startsWith("/property")) await waitFor(() => expect(document.querySelector(".pd-title")).toBeTruthy());
-      expect(document.body.innerHTML).not.toMatch(/501234567|50 123 4567|wa\.me\/(?!971501522647\b)/);
+      expect(document.body.innerHTML).not.toMatch(/501234567|50 123 4567|wa\.me\/(?!971585018581\b)/);
       expect(document.body.textContent).not.toMatch(/within (?:2|two)\s+hours/i);
       expect(document.querySelector('a[href="tel:+971501522647"]')).toBeTruthy();
       cleanup();

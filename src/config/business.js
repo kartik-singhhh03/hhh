@@ -16,12 +16,18 @@ export const businessConfig = Object.freeze({
   founderPhotograph: pending(),
   team: pending(),
   commissionPercentage: pending(),
-  // The number the company publishes on its own website, read on 28 December 2026.
+  // Contact details and registration: confirmed by the client, 31 December 2026.
   publicPhone: approved("+971501522647"),
-  // Digits only. The floating button and all WhatsApp links use it. Confirmed 28 December 2026.
-  whatsappNumber: approved("971501522647"),
-  // Three addresses are in use: hello@, reservations@ and info@. None is confirmed.
-  enquiryEmail: pending(),
+  secondaryPhone: approved("+971585018581"),
+  whatsappNumber: approved("971585018581"), // digits only; the floating button and all WhatsApp links use it
+  generalEmail: approved("info@holidayhomehost.ae"), // also receives the enquiry forms
+  bookingEmail: approved("reservations@holidayhomehost.ae"), // also receives enquiries about a stay
+  otherEmails: approved(Object.freeze(["aline@holidayhomehost.ae", "fadi@holidayhomehost.ae"])), // no role is known
+  licence: approved(Object.freeze({
+    authority: "Licensed by Ras Al Khaimah Economic Zone (RAKEZ)",
+    number: "45032334",
+    place: "Ras Al Khaimah, United Arab Emirates",
+  })),
   serviceAreas: pending(),
   raktdaLicence: pending(),
   privacyPolicy: pending(),
@@ -43,19 +49,27 @@ export function getApprovedBusinessValue(key) {
   return entry.status === "approved" ? entry.value : null;
 }
 
+const emailDetail = (id, label, address) => address && { id, icon: "mail", label, text: address, href: `mailto:${address}` };
+
 /**
  * Every contact detail that may be shown, and nothing else. All pages use this
  * list, so an approved change above appears everywhere.
+ *
+ * @param {{ all?: boolean }} [options] `all` adds the second phone and the other addresses, for the contact page.
  */
-export function getContactDetails() {
+export function getContactDetails({ all = false } = {}) {
   const phone = getApprovedBusinessValue("publicPhone");
   const whatsapp = getApprovedBusinessValue("whatsappNumber");
-  const email = getApprovedBusinessValue("enquiryEmail");
+  const second = all ? getApprovedBusinessValue("secondaryPhone") : null;
+  const others = all ? getApprovedBusinessValue("otherEmails") ?? [] : [];
   const instagram = getApprovedBusinessValue("instagramUrl");
   return [
     phone && { id: "phone", icon: "call", label: "Phone", text: formatPhone(phone), href: `tel:${phone}` },
-    whatsapp && { id: "whatsapp", icon: "whatsapp", label: "WhatsApp", text: formatPhone(`+${whatsapp}`), href: `https://wa.me/${whatsapp}` },
-    email && { id: "email", icon: "mail", label: "Email", text: email, href: `mailto:${email}` },
+    second && { id: "phone-2", icon: "call", label: "Second phone", text: formatPhone(second), href: `tel:${second}` },
+    whatsapp && { id: "whatsapp", icon: "whatsapp", label: "WhatsApp chat", text: formatPhone(`+${whatsapp}`), href: `https://wa.me/${whatsapp}` },
+    emailDetail("email", "General enquiries", getApprovedBusinessValue("generalEmail")),
+    emailDetail("email-bookings", "Bookings and reservations", getApprovedBusinessValue("bookingEmail")),
+    ...others.map((address) => emailDetail(address, "Email", address)),
     instagram && { id: "instagram", icon: "instagram", label: "Instagram", text: "@holidayhomehost", href: instagram },
   ].filter(Boolean);
 }
