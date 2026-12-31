@@ -31,9 +31,9 @@ if (!KEY) {
   process.exit(1);
 }
 
-/** Known values, checked in Lodgify on 28 December 2026. Change them if the owner edits Lodgify. */
+/** Known values, checked in Lodgify on 28 December 2026, starting prices on 31 December. Change them if the owner edits Lodgify. */
 const EXPECTED = {
-  848600: { roomTypeId: 915765, aed: 136, bedrooms: 1, bathrooms: 1, beds: 1, maxGuests: 2, sqft: 490, photos: 10, area: "Hayat Island, Mina Al Arab" },
+  848600: { roomTypeId: 915765, aed: 135, bedrooms: 1, bathrooms: 1, beds: 1, maxGuests: 2, sqft: 490, photos: 10, area: "Hayat Island, Mina Al Arab" },
   761286: { roomTypeId: 828417, aed: 209, bedrooms: 1, bathrooms: 1, beds: 2, maxGuests: 3, sqft: 807, photos: 16, area: "Hayat Island, Mina Al Arab" },
   796112: { roomTypeId: 863264, aed: 429, bedrooms: 2, bathrooms: 3, beds: 3, maxGuests: 5, sqft: 1084, photos: 18, area: "Marjan Island" },
 };

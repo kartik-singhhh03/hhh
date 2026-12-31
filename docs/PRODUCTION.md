@@ -8,6 +8,10 @@ the photos; the short property texts.
 
 Every open question, with its place in the code: `PENDING_CLIENT_APPROVALS.md`.
 
+**Accounts and keys, one by one:** `PRODUCTION_CREDENTIALS_CHECKLIST.md`. **What works from start to
+end:** `END_TO_END_BUSINESS_FLOW_AUDIT.md`. The website is not ready for the public before those
+items are done.
+
 **You, in accounts:** the new GitHub repository and Vercel project (section "Fresh start"); Resend account and DNS
 (`RESEND_SETUP.md`); the environment variables below; the domain and its www redirect; the
 firewall rules; one test booking path on the live address up to Lodgify's checkout page.
@@ -97,6 +101,14 @@ Every file in `public/` can be opened by its address. The build leaves out the f
 photo, two show an unidentified resort. Git ignores them too. The originals stay in the
 developer's own folder and do not reach a new repository. A picture with the same name can stay in a browser for a day. Use a
 new name when it must change at once.
+
+The destination photos (`rak-*.webp`) have a licence that asks for credits. They are on
+`/explore-rak` and in `IMAGE_SOURCES.md`. Keep both while the photos are used.
+
+## Browser icon
+
+`public/favicon.*`, `favicon-16.png`, `favicon-32.png` and `apple-touch-icon.png` show the HHH
+monogram. Browsers keep an old icon for a long time: test in a private window.
 
 ## WhatsApp
 

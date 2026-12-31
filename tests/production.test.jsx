@@ -8,6 +8,8 @@ import { createEnquiryHandler } from "../lib/enquiry/handler.mjs";
 import { createPropertyHandlers } from "../lib/lodgify/propertiesHandler.mjs";
 import App from "../src/App.jsx";
 import Icon from "../src/components/Icon.jsx";
+import { listCountries } from "../lib/shared/phone.mjs";
+import { FLAG_ORDER } from "../src/content/flagOrder.js";
 import { PropertiesProvider } from "../src/context/PropertiesProvider.jsx";
 import { BRAND_ICONS, UI_ICONS } from "../src/icons/paths.js";
 import { clearPropertyCache } from "../src/lib/propertiesApi.js";
@@ -172,6 +174,23 @@ describe("page structure", () => {
     expect(document.querySelectorAll("main")).toHaveLength(1);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(document.querySelector("main h1")).toBeTruthy();
+  });
+});
+
+describe("browser icon", () => {
+  it("is the company's monogram in every size that index.html names", () => {
+    const links = [...read("index.html").matchAll(/<link rel="(icon|apple-touch-icon)" href="\/([^"]+)"/g)].map(([, rel, file]) => [rel, file]);
+    expect(links).toEqual([["icon", "favicon.ico"], ["icon", "favicon.svg"], ["icon", "favicon-32.png"], ["icon", "favicon-16.png"], ["apple-touch-icon", "apple-touch-icon.png"]]);
+    const size = (file) => readFileSync(`public/${file}`).readUInt32BE(16); // width in a PNG header
+    expect([size("favicon-16.png"), size("favicon-32.png"), size("apple-touch-icon.png")]).toEqual([16, 32, 180]);
+    expect(readFileSync("public/favicon.ico").readUInt16LE(4)).toBe(3); // three sizes
+    expect(read("public/favicon.svg")).toMatch(/^<svg [^>]*><rect [^>]*fill="#15333B"\/><path fill="#F7F7E9"/);
+  });
+});
+
+describe("telephone country flags", () => {
+  it("has one flag for every country in the list", () => {
+    expect([...FLAG_ORDER].sort()).toEqual(listCountries().map(({ code }) => code).sort());
   });
 });
 

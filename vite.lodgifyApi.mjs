@@ -1,5 +1,6 @@
 import { loadEnv } from "vite";
 import { createPropertyHandlers } from "./lib/lodgify/propertiesHandler.mjs";
+import { createHomeFinder } from "./lib/enquiry/findHome.mjs";
 import { createEnquiryHandler } from "./lib/enquiry/handler.mjs";
 import { isPublished, PRIVACY_POLICY } from "./src/content/legalPages.js";
 import { createBookingHandlers } from "./lib/lodgify/bookingHandlers.mjs";
@@ -16,7 +17,7 @@ export function lodgifyApiMiddleware() {
       const fixed = {
         "/api/properties": handlers.list, "/api/availability": booking.availability,
         "/api/quote": booking.quote, "/api/checkout": booking.checkout, "/api/search": booking.search,
-        "/api/enquiry": createEnquiryHandler({ privacyPublished: isPublished(PRIVACY_POLICY), getEnv: () => ({ ...process.env, ...loadEnv(server.config.mode, process.cwd(), "") }) }),
+        "/api/enquiry": createEnquiryHandler({ findHome: createHomeFinder({ getApiKey }), privacyPublished: isPublished(PRIVACY_POLICY), getEnv: () => ({ ...process.env, ...loadEnv(server.config.mode, process.cwd(), "") }) }),
       };
       server.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";

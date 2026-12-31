@@ -9,8 +9,9 @@ code has to be changed.
 | `ENQUIRY_FROM` | A sender address on a domain that is verified in Resend | `website@verified-domain` |
 | `ENQUIRY_TO` | Optional, for tests: one mailbox that gets every enquiry instead of the company | `you@your-domain` |
 
-The company's mailboxes are in `src/config/business.js`. "Booking a Stay" goes to
-reservations@holidayhomehost.ae, everything else to info@holidayhomehost.ae. When a visitor
+The company's mailboxes are in `src/config/business.js`. Everything about a home, a stay, an
+existing reservation or an offer goes to reservations@holidayhomehost.ae, everything else to
+info@holidayhomehost.ae. The rule is `isForReservations` in `lib/shared/enquiry.mjs`. When a visitor
 replies to the confirmation, the reply goes to the same mailbox.
 
 Never put `VITE_` in front of these names: Vite would copy the value into the public site.
@@ -23,7 +24,10 @@ until `/privacy-policy` has its approved text, even when the values are set. A p
 deployment and your own computer are not affected, so everything can be tested before.
 The rule is in `lib/enquiry/handler.mjs` and relies on `VERCEL_ENV`, which Vercel sets by
 itself. Another host would need its own rule.
-The link to the policy appears under each form by itself.
+The sentence "I have read the Privacy Policy" with its link then joins the consent box by itself.
+
+**State: no real email has been sent.** Account, domain and sender address are missing. See
+`PRODUCTION_CREDENTIALS_CHECKLIST.md`.
 
 ## 1. Account
 
@@ -76,10 +80,10 @@ is shown once. Put it straight into Vercel or `.env.local`, never into a message
 
 | Step | Expected |
 |---|---|
-| `/contact`, `/property-owners`, `/partnerships`: send one message each | "Your message has been sent." |
-| Company mailboxes | One email per message, with type, time and all fields. A "Booking a Stay" message arrives at reservations@, the others at info@ |
+| `/contact`, `/property-owners`, `/partnerships`: send one message each | "Your enquiry has been received", with a reference |
+| Company mailboxes | One email per message, with the reference, type, time, all fields, consent and page. One about a home arrives at reservations@, the others at info@ |
 | Press "Reply" in it | The answer goes to the visitor |
-| Visitor mailbox | "We have received your enquiry", also not in the spam folder |
+| Visitor mailbox | "We've received your enquiry — Holiday Home Host", not in the spam folder |
 | Remove `ENQUIRY_FROM`, redeploy the preview | The form gives way to the phone number |
 
 ## How it works
@@ -88,21 +92,46 @@ is shown once. Put it straight into Vercel or `.env.local`, never into a message
 |---|---|
 | Form, used on all pages | `src/components/EnquiryForm.jsx` |
 | Fields and checks, for browser and server | `lib/shared/enquiry.mjs` |
+| Country and number, calendar, list of rentals | `PhoneField.jsx`, `DatePicker.jsx`, `Picker.jsx` in `src/components/` |
+| Telephone rules (library `libphonenumber-js`), dates and times | `lib/shared/phone.mjs`, `lib/shared/contactTime.mjs` |
+| Name of the chosen rental, from Lodgify | `lib/enquiry/findHome.mjs` |
 | Endpoint | `api/enquiry.js` → `lib/enquiry/handler.mjs` |
 | The two email templates | `lib/enquiry/emails.mjs` |
 | The only place that calls Resend | `lib/enquiry/sendWithResend.mjs` |
 
 | Page | Form | `kind` |
 |---|---|---|
-| `/contact` | General, stays, management, existing owners | `contact` |
-| `/property-owners` | Owners: management, post-handover, setup, reporting, conversion | `owner` |
+| `/contact` | General, homes, existing reservations, offers | `contact` |
+| `/property-owners` | Owners: management, post-handover, setup, reporting, conversion, existing owners | `owner` |
 | `/partnerships` | Agencies, travel businesses, service providers | `partner` |
 
 The other pages link to these with the right choice already made (`src/content/enquiryLinks.js`).
 
+## Fields and rules
+
+Every rule runs in the browser to help, and again on the server, which decides.
+
+| Field | Needed | Rule |
+|---|---|---|
+| Email Address | Yes | One valid address, up to 200 characters, trimmed |
+| First Name, Last Name | Yes | Up to 60 characters each |
+| Phone Number | Yes | Valid for the chosen country. Sent as an international number, for example `+971…`. India is chosen first, the UAE and India lead the list |
+| Preferred Contact Date | Yes | Today to 180 days ahead, by the date in the UAE |
+| Preferred Contact Time | Yes | 09:00 AM to 08:00 PM every 30 minutes, or "Anytime during business hours". Not a time that has passed |
+| Rental (`contact`) | Yes | A home that Lodgify lists now, or "General Enquiry — Not sure which property". The list updates by itself, and numbers are never shown |
+| What is it about? (`contact`) | No | One of the list. Without it, a chosen home means "Booking a Stay" |
+| Property details, services (`owner`); company, type (`partner`) | Only the type of business | One of the list, or up to 120 characters |
+| How can we help you? | No | Up to 2,000 characters |
+| Consent | Yes | Not ticked at first |
+
+Date and time are a wish. The form and the emails say that they are not an appointment.
+
+**reCAPTCHA is not used**, and the site does not say so. It is optional: it needs a site key, a
+secret, an entry in the security policy and a line in the privacy policy.
+
 **Order.** The company's email goes first. Only when Resend accepts it does the visitor see
 "sent". Then the confirmation follows. If only the confirmation fails, the enquiry still
-counts as sent, and the page does not mention a confirmation.
+counts as sent, the page does not mention a confirmation, and the log says `CONFIRMATION_NOT_SENT`.
 
 **Repeats.** A passing fault is tried once more by the server. When it still fails, the text
 stays in the form and the visitor can try again. Every try carries the same ID and time, so
@@ -123,6 +152,7 @@ as a `code` with a request ID and without personal information:
 | `code` | Reason | What to do |
 |---|---|---|
 | `ENQUIRY_UNAVAILABLE` | A value is missing or malformed, or the public website has no privacy policy yet | Check all three names and values, and `/privacy-policy`. Then redeploy |
+| `CONFIRMATION_NOT_SENT` | The company got the enquiry, but the visitor's copy failed or reached its limit | Nothing. The line before gives the reason, if Resend refused it |
 | `EMAIL_KEY_REJECTED` | Key wrong, deleted or suspended | Create a new key |
 | `EMAIL_SENDER_NOT_VERIFIED` | Domain not verified, or another one in `ENQUIRY_FROM` | Compare the address with the verified domain |
 | `EMAIL_REFUSED` | Resend does not accept a field, often an address | Check `ENQUIRY_TO` and `ENQUIRY_FROM`. For "email to visitor": the visitor's address |

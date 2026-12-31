@@ -17,7 +17,7 @@ export default function SpecialOffers() {
         <div className="container">
           <h2 id="monthly-title">Staying for a Month or Longer?</h2>
           <p>Tell us your dates, the number of guests and what you need. Our team will tell you what is possible.</p>
-          <div className="guest-actions"><Link to={contactLink("stay")} className="btn-primary-dark">Ask about a longer stay</Link></div>
+          <div className="guest-actions"><Link to={contactLink("offers")} className="btn-primary-dark">Ask about a longer stay</Link></div>
         </div>
       </section>
     </GuestPage>

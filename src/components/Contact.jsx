@@ -26,7 +26,7 @@ export default function Contact() {
         </div>
       </div>
       <p className="next-step-contact">
-        Prefer to talk? Call <a href={`tel:${PHONE}`}>{formatPhone(PHONE)}</a> or visit our <Link to="/contact">contact page</Link>.
+        Prefer to talk? Call <a href={`tel:${PHONE}`}>{formatPhone(PHONE)}</a> or <Link to="/contact#enquiry">send us an enquiry</Link>.
       </p>
     </section>
   );

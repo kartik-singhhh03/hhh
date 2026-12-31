@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useProperties } from "../context/PropertiesProvider";
 import { BOOKING_STEPS } from "../content/guestPages";
 import { getPropertyRoutePath, publicTitle } from "../lib/propertyDisplay";
+import Icon from "./Icon";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 import { PriceLabel, PropertiesError } from "./PropertyStates";
@@ -73,10 +74,11 @@ export function HomeChoices() {
           {property.photos.length > 0 ? <Photo property={property} index={0} sizes="(max-width: 640px) 100vw, 400px" width={800} height={500} /> : null}
           <div className="guest-home-text">
             <h3>{publicTitle(property)}</h3>
-            {property.city ? <p>{property.city}{property.maxGuests ? `, up to ${property.maxGuests} guests` : ""}</p> : null}
+            {property.city ? <p className="guest-home-fact"><Icon name="location_on" />{property.city}</p> : null}
+            {property.maxGuests ? <p className="guest-home-fact"><Icon name="group" />Up to {property.maxGuests} guests</p> : null}
             <div className="guest-home-price"><PriceLabel price={property.startingPrice} /></div>
             <Link to={`${getPropertyRoutePath(property)}#availability`} className="btn-primary-dark" aria-label={`Check dates for ${publicTitle(property)}`}>
-              Check dates
+              Check Dates
             </Link>
           </div>
         </li>

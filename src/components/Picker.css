@@ -1,0 +1,56 @@
+/* Lists with a search box, and the date calendar of the enquiry form. */
+.picker, .date-picker { position: relative; }
+.picker-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 7px 12px 7px 16px; text-align: left;
+  font-family: var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--text-dark); cursor: pointer;
+  background: var(--color-surface-raised); border: 1px solid var(--field-border); border-radius: var(--radius-sm); transition: border-color .2s ease, box-shadow .3s ease;
+}
+.picker-button:hover { border-color: var(--text-dark); }
+.picker-button:focus-visible, .picker--open > .picker-button { outline: 2px solid var(--accent-text); outline-offset: 0; border-color: var(--accent-text); box-shadow: 0 0 0 6px rgb(var(--light-teal-rgb) / .35); }
+.picker-button[aria-invalid="true"] { border: 2px solid var(--color-error); }
+.picker-button > .icon { flex-shrink: 0; font-size: 24px; color: var(--accent-text); transition: transform .3s var(--ease); }
+.picker--open > .picker-button > .icon:last-child { transform: rotate(180deg); }
+.date-picker .picker-button > .icon:last-child { transform: none; font-size: 22px; }
+.picker-value { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.picker-value--empty { color: var(--color-muted); }
+.picker small { display: block; font-size: var(--small); line-height: 1.4; color: var(--color-muted); }
+
+.picker-panel {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0; min-width: min(100%, 300px); padding: 10px;
+  background: var(--color-surface-raised); border: 1px solid var(--border-hover); border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+}
+.motion .picker-panel { animation: picker-in .22s var(--ease) both; }
+@keyframes picker-in { from { opacity: 0; transform: translateY(-6px); } }
+.enquiry-form .picker-search { width: 100%; min-height: 46px; padding: 9px 14px; font-size: 1rem; background: var(--color-background); }
+.picker-panel ul { max-height: 300px; margin-top: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.picker-panel li { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 8px 12px; line-height: 1.4; color: var(--text-dark); border-radius: var(--radius-sm); cursor: pointer; }
+.picker-panel li[data-active] { background: var(--color-accent-soft); }
+.picker-panel li[aria-selected="true"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--color-action); }
+.picker-panel li small { font-weight: 400; }
+.picker-panel li img { flex-shrink: 0; width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
+.picker-empty:not(:empty) { padding: 12px; font-size: var(--small); color: var(--color-body); }
+
+/* Telephone number: country and number read as one control. */
+.phone-field { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 10px; }
+.phone-field .picker { position: static; }
+.phone-field { position: relative; }
+.phone-field .picker-panel { top: 60px; max-width: 420px; }
+.flag { flex-shrink: 0; display: inline-block; width: 24px; height: 16px; background-image: url("/flags.webp"); background-size: 1600% auto; border-radius: 2px; box-shadow: 0 0 0 1px rgb(var(--deep-rgb) / .15); }
+.phone-country { display: flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; }
+
+/* Calendar for the preferred contact date */
+.date-panel { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: min(100%, 356px); min-width: min(300px, 100%); padding: 16px; background: var(--color-surface-raised); border: 1px solid var(--border-hover); border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+.motion .date-panel { animation: picker-in .22s var(--ease) both; }
+.date-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-family: var(--font-serif); font-size: 1.2rem; color: var(--text-dark); }
+.enquiry-form .date-head button { display: grid; place-items: center; width: 44px; min-width: 0; height: 44px; font-size: 24px; color: var(--accent-text); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.enquiry-form .date-head button:hover:not(:disabled) { background: var(--color-accent-soft); }
+.enquiry-form .date-head button:disabled { opacity: .3; }
+.date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.date-grid span { padding-bottom: 6px; font-size: .8rem; font-weight: 500; color: var(--color-muted); }
+.enquiry-form .date-grid button { min-width: 0; height: 42px; font-family: var(--font-sans); font-size: 1rem; font-variant-numeric: lining-nums; color: var(--text-dark); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+.enquiry-form .date-grid button:hover:not(:disabled) { background: var(--color-accent-soft); }
+.enquiry-form .date-grid button:disabled { color: rgb(var(--deep-rgb) / .35); cursor: default; }
+.enquiry-form .date-grid button[aria-pressed="true"] { font-weight: 600; color: var(--color-on-action); background: var(--color-action); }
+.date-panel :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+
+@media (max-width: 420px) { .phone-field { grid-template-columns: 122px minmax(0, 1fr); gap: 8px; } .phone-field .picker-button { padding: 7px 6px 7px 12px; gap: 4px; } }

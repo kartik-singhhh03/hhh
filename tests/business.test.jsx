@@ -4,12 +4,15 @@ import { cleanup, configure, fireEvent, render, screen, waitFor, within } from "
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App.jsx";
+import { contactDays, TIME_SLOTS } from "../lib/shared/contactTime.mjs";
+import { addDays } from "../lib/shared/stayDates.mjs";
 import { businessConfig, getContactDetails } from "../src/config/business.js";
 import { isPublished, LEGAL_PAGES } from "../src/content/legalPages.js";
 import { FEE_NOTICE, OWNER_COSTS, OWNER_JOURNEY, POST_HANDOVER_GROUPS, SERVICE_AREAS } from "../src/content/ownerContent.js";
 import { PropertiesProvider } from "../src/context/PropertiesProvider.jsx";
 import { clearPropertyCache } from "../src/lib/propertiesApi.js";
 import { json } from "./fixtures/lodgify.mjs";
+import { PUBLIC_PROPERTIES } from "./fixtures/publicProperties.mjs";
 
 configure({ asyncUtilTimeout: 10_000 });
 vi.setConfig({ testTimeout: 60_000 });
@@ -30,10 +33,13 @@ const PAGES = {
 const SITE = [...Object.keys(PAGES), "/", "/gallery", "/guest-faq", "/booking-terms", "/security-deposit", "/explore-rak", "/special-offers"];
 let post;
 
-/** `available`: whether the enquiry form is set up. Lodgify is not needed here. */
-function serve(available = false) {
-  post = vi.fn(async () => json({ accepted: true }));
+const HOMES = Object.values(PUBLIC_PROPERTIES);
+
+/** `available`: whether the enquiry form is set up. `homes`: what Lodgify lists; without it, Lodgify is down. */
+function serve(available = false, homes = null) {
+  post = vi.fn(async () => json({ accepted: true, reference: "HHH-TEST0001" }));
   vi.stubGlobal("fetch", vi.fn(async (path, init) => {
+    if (path === "/api/properties" && homes) return json({ properties: homes });
     if (path !== "/api/enquiry") return json({ error: { code: "LODGIFY_UNAVAILABLE" } }, 503);
     return init?.method === "POST" ? post(path, init) : json({ available });
   }));
@@ -44,11 +50,30 @@ const open = async (path) => {
 };
 const main = () => document.querySelector("main") ?? document.body;
 const formShown = () => waitFor(() => expect(document.querySelector("form")).toBeTruthy());
-const fill = (values) => {
+const control = (label) => within(document.querySelector("form")).getByRole("button", { name: label });
+const options = () => within(screen.getByRole("listbox")).getAllByRole("option");
+/** Text and lists by name. The date, the rental and the consent are used as a visitor does. */
+const fill = ({ date, home, consent, ...values }) => {
   for (const [name, value] of Object.entries(values)) fireEvent.change(document.querySelector(`form [name="${name}"]`), { target: { value } });
+  if (date) {
+    fireEvent.click(control(/^Preferred Contact Date/));
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    fireEvent.click(document.querySelector(".date-grid button:not(:disabled)"));
+  }
+  if (home) {
+    fireEvent.click(control(/^Rental/));
+    fireEvent.click(options().find((item) => home.test(item.textContent)));
+  }
+  if (consent && !document.querySelector("form [name=consent]").checked) fireEvent.click(document.querySelector("form [name=consent]"));
 };
 const submit = () => fireEvent.submit(document.querySelector("form"));
-const VALID = { name: "Test Person", email: "test@visitor.example", topic: "General Enquiry", message: "Hello" };
+const PERSON = { email: "test@visitor.example", firstName: "Test", lastName: "Person", phone: "98765 43210", time: "14:30", date: true, consent: true };
+const NOT_SURE = /^General Enquiry — Not sure which property/;
+const VALID = { ...PERSON, home: NOT_SURE, message: "Hello" };
+const field = (name) => document.querySelector(`form [name="${name}"]`);
+const sentBody = (call = 0) => JSON.parse(post.mock.calls[call][1].body);
+const RECEIVED = /Your enquiry has been received\. Our team will review your request\./;
+const FAILED = /could not confirm that your enquiry was sent/;
 
 beforeEach(() => {
   clearPropertyCache();
@@ -119,6 +144,20 @@ describe("fees and estimates", () => {
     expect(main().textContent).toContain(FEE_NOTICE);
     for (const cost of OWNER_COSTS) expect(main().textContent).toContain(cost);
     expect(main().textContent).not.toMatch(/\d+\s*%/);
+  });
+  it("explains a figure that cannot be right, and gives no result for it", async () => {
+    await open("/roi-calculator");
+    const input = (name) => screen.getByLabelText(name);
+    fireEvent.change(input(/nightly rate/), { target: { value: "-5" } });
+    fireEvent.change(input(/Nights booked/), { target: { value: "120" } });
+    fireEvent.change(input(/Management fee/), { target: { value: "10" } });
+    expect(screen.getAllByRole("alert").map((item) => item.textContent)).toEqual(["Please enter zero or more.", "Please enter 100 or less."]);
+    expect(input(/nightly rate/).getAttribute("aria-invalid")).toBe("true");
+    expect(document.querySelector(".estimate output").textContent).not.toMatch(/AED|NaN|Infinity/);
+    fireEvent.change(input(/nightly rate/), { target: { value: "300" } });
+    fireEvent.change(input(/Nights booked/), { target: { value: "50" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.querySelector(".estimate output").textContent).toContain("AED 4,560");
   });
   it("starts the estimator empty and names every cost to include", async () => {
     await open("/roi-calculator");
@@ -208,43 +247,143 @@ describe("enquiry forms", () => {
     expect(within(main()).getAllByRole("link", { name: /\+971 50 152 2647/ }).length).toBeGreaterThan(0);
     expect(within(main()).getByRole("link", { name: "Email us" }).getAttribute("href")).toBe("mailto:info@holidayhomehost.ae");
   });
-  it.each([["/contact", ["Full name", "Email address", "Enquiry type", "Message"]], ["/property-owners", ["Full name", "Email address"]], ["/partnerships", ["Full name", "Email address", "Type of business", "How would you like to work together?"]]])("%s labels every field and requires only what is needed", async (path, required) => {
+  const ALWAYS = ["Email Address", "First Name", "Last Name", "Phone Number"];
+  it.each([["/contact", [...ALWAYS, "Preferred Contact Time"]], ["/property-owners", [...ALWAYS, "Preferred Contact Time"]], ["/partnerships", [...ALWAYS, "Preferred Contact Time", "Type of Business"]]])("%s labels every field and marks what is needed", async (path, required) => {
     serve(true);
     await open(path);
     await formShown();
-    const fields = [...document.querySelectorAll("form .enquiry-field :is(input:not([type=checkbox]), select, textarea)")];
-    for (const field of fields) expect(field.labels[0].textContent).toBeTruthy();
-    expect(fields.filter((field) => field.required).map((field) => field.labels[0].textContent)).toEqual(required);
+    const fields = [...document.querySelectorAll("form .enquiry-field :is(input:not([type=checkbox], [type=hidden]), select, textarea)")];
+    for (const item of fields) expect(item.labels[0].textContent).toBeTruthy();
+    expect(fields.filter((item) => item.required).map((item) => item.labels[0].textContent)).toEqual(required);
+    expect(control(/^Preferred Contact Date/)).toBeTruthy();
+    expect([field("consent").required, field("consent").checked]).toEqual([true, false]);
     expect(document.querySelector('.enquiry-trap[aria-hidden="true"] input').tabIndex).toBe(-1);
   });
-  it("marks mistakes, moves to the first one and sends nothing", async () => {
+  it("asks in the agreed order", async () => {
+    serve(true, HOMES);
+    await open("/contact");
+    await formShown();
+    const names = [...document.querySelectorAll("form [name]")].map(({ name }) => name).filter((name) => name !== "website");
+    expect(names).toEqual(["email", "firstName", "lastName", "phone", "date", "time", "home", "topic", "message", "consent"]);
+    expect(document.querySelector("form button[type=submit]").textContent).toBe("Send Enquiry");
+    expect(field("message").labels[0].textContent).toContain("How can we help you?");
+    expect(field("message").placeholder).toBe("Tell us a little about your enquiry, preferred stay or any questions you have.");
+    expect(document.querySelector("form").textContent).toMatch(/not a confirmed appointment or a guaranteed callback/);
+  });
+  it("names every missing answer, moves to the first and sends nothing", async () => {
     serve(true);
     await open("/contact");
     await formShown();
-    fill({ name: "Test", email: "wrong" });
     submit();
-    const email = document.querySelector('form [name="email"]');
-    expect(email.getAttribute("aria-invalid")).toBe("true");
-    expect(document.getElementById(email.getAttribute("aria-describedby")).textContent).toBe("Please enter a valid email address.");
-    expect(document.activeElement).toBe(email);
+    const problems = [...document.querySelectorAll(".enquiry-field .enquiry-error")].map((item) => item.textContent);
+    expect(problems).toHaveLength(8);
+    expect(problems.join()).toMatch(/email address.*first name.*last name.*phone number.*date.*time.*rental.*confirm/);
+    expect(document.activeElement).toBe(field("email"));
     expect(post).not.toHaveBeenCalled();
   });
-  it("says “sent” only after the server confirms it, and repeats a failed try under the same ID", async () => {
+  it("explains a wrong email address and a wrong number", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    fill({ ...VALID, email: "wrong", phone: "12" });
+    submit();
+    const error = (name) => document.getElementById(field(name).getAttribute("aria-describedby")).textContent;
+    expect(field("email").getAttribute("aria-invalid")).toBe("true");
+    expect(error("email")).toMatch(/valid email address/);
+    expect(error("phone")).toMatch(/not valid for the chosen country/);
+    expect(post).not.toHaveBeenCalled();
+  });
+  it("sends the number of the chosen country in the international form", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    fill({ ...VALID, phone: "050 123 4567" });
+    fireEvent.click(control(/^Country code/));
+    const search = screen.getByRole("combobox", { name: "Search country or code" });
+    fireEvent.change(search, { target: { value: "971" } });
+    expect(options().map((item) => item.textContent)).toEqual(["United Arab Emirates+971"]);
+    fireEvent.keyDown(search, { key: "Enter" });
+    submit();
+    expect(await screen.findByText(RECEIVED)).toBeTruthy();
+    expect(sentBody().fields.phone).toBe("+971501234567");
+  });
+  it("takes the country from a pasted international number", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    fireEvent.change(field("phone"), { target: { value: "+971 50 123 4567" } });
+    fireEvent.blur(field("phone"));
+    expect(control(/^Country code/).textContent).toContain("+971");
+  });
+  it("offers every home from Lodgify by name, and never shows its number", async () => {
+    serve(true, [...HOMES, { ...HOMES[0], id: 4242, name: "HHH - Garden Villa" }]);
+    await open("/contact");
+    await formShown();
+    await waitFor(() => expect(control(/^Rental/).textContent).toContain("Choose a rental"));
+    fireEvent.click(control(/^Rental/));
+    const offered = options().map((item) => item.textContent);
+    expect(offered).toHaveLength(HOMES.length + 2);
+    expect(offered[0]).toBe("General Enquiry — Not sure which property");
+    expect(offered.join()).toMatch(/Garden Villa/);
+    expect(document.querySelector("form").textContent).not.toMatch(/4242|848600|761286|796112/);
+    fireEvent.change(screen.getByRole("combobox", { name: "Search our rentals" }), { target: { value: "garden" } });
+    fireEvent.click(options()[0]);
+    expect(field("home").value).toBe("4242");
+  });
+  it("chooses a date only from today on, with the keyboard too", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    fireEvent.click(control(/^Preferred Contact Date/));
+    const days = [...document.querySelectorAll(".date-grid button")];
+    const { first } = contactDays();
+    for (const day of days) expect(day.disabled, day.dataset.date).toBe(day.dataset.date < first);
+    expect(document.activeElement.dataset.date).toBe(first);
+    fireEvent.keyDown(document.activeElement, { key: "ArrowRight" });
+    fireEvent.click(document.activeElement);
+    expect(field("date").value).toBe(addDays(first, 1));
+    fireEvent.click(control(/^Preferred Contact Date/));
+    fireEvent.keyDown(document.activeElement, { key: "Escape" });
+    expect(document.querySelector(".date-grid")).toBeNull();
+  });
+  it("offers all times in a list", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    expect([...field("time").options].map((option) => option.value)).toEqual(["", "any", ...TIME_SLOTS.slice(0, -1)]);
+  });
+  it("counts the characters of the notes", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    fill({ message: "Hello" });
+    expect(document.querySelector(".enquiry-count").textContent).toBe("5 of 2,000 characters");
+    expect(field("message").maxLength).toBe(2000);
+  });
+  it("mentions the privacy policy only once it is published, and no reCAPTCHA", async () => {
+    serve(true);
+    await open("/contact");
+    await formShown();
+    expect(document.querySelector(".enquiry-consent").textContent).toContain("may use the information I provide to respond to my enquiry");
+    expect(/Privacy Policy/.test(document.querySelector("form").textContent)).toBe(isPublished(LEGAL_PAGES[0]));
+    expect(document.body.textContent).not.toMatch(/captcha/i);
+  });
+  it("says “received” only after the server confirms it, and repeats a failed try under the same ID", async () => {
     serve(true);
     await open("/contact");
     await formShown();
     fill(VALID);
     post.mockImplementationOnce(async () => json({ error: { code: "ENQUIRY_NOT_SENT" } }, 502));
     submit();
-    expect(await screen.findByText(/could not confirm that your message was sent/)).toBeTruthy();
-    expect(document.querySelector('form [name="message"]').value).toBe("Hello");
-    expect(document.body.textContent).not.toMatch(/has been sent/);
+    expect(await screen.findByText(FAILED)).toBeTruthy();
+    expect(field("message").value).toBe("Hello");
+    expect(document.body.textContent).not.toMatch(RECEIVED);
     submit();
-    expect(await screen.findByText(/Your message has been sent/)).toBeTruthy();
-    const bodies = post.mock.calls.map(([, init]) => JSON.parse(init.body));
-    expect(bodies).toHaveLength(2);
-    expect(bodies[1]).toEqual(bodies[0]);
-    expect(bodies[0]).toMatchObject({ kind: "contact", website: "", fields: VALID });
+    expect(await screen.findByText(RECEIVED)).toBeTruthy();
+    expect(screen.getByText("HHH-TEST0001")).toBeTruthy();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(sentBody(1)).toEqual(sentBody(0));
+    expect(sentBody()).toMatchObject({ kind: "contact", website: "", source: "/contact", fields: { email: PERSON.email, firstName: "Test", lastName: "Person", phone: "+919876543210", time: "14:30", home: "general", message: "Hello", consent: true } });
   });
   it.each([
     ["an empty success", async () => json({})], ["a page instead of data", async () => new Response("<html>", { status: 200 })], ["no connection", async () => { throw new TypeError("offline"); }],
@@ -255,29 +394,29 @@ describe("enquiry forms", () => {
     fill(VALID);
     post.mockImplementation(answer);
     submit();
-    expect(await screen.findByText(/could not confirm/)).toBeTruthy();
+    expect(await screen.findByText(FAILED)).toBeTruthy();
   });
-  it("sends the owner's choices", async () => {
-    serve(true);
+  it("sends the owner's choices, without a rental", async () => {
+    serve(true, HOMES);
     await open("/property-owners");
     await formShown();
-    fill({ name: "Test Owner", email: "o@visitor.example", bedrooms: "2", residence: "Overseas" });
+    expect(field("home")).toBeNull();
+    fill({ ...PERSON, bedrooms: "2", residence: "Overseas" });
     fireEvent.click(screen.getByLabelText("Property Setup"));
     submit();
-    expect(await screen.findByText(/Your message has been sent/)).toBeTruthy();
-    expect(JSON.parse(post.mock.calls[0][1].body)).toMatchObject({ kind: "owner", fields: { bedrooms: "2", residence: "Overseas", services: ["Property Setup"] } });
+    expect(await screen.findByText(RECEIVED)).toBeTruthy();
+    expect(sentBody()).toMatchObject({ kind: "owner", source: "/property-owners", fields: { bedrooms: "2", residence: "Overseas", services: ["Property Setup"] } });
   });
   it("sends a partner's enquiry through the same endpoint", async () => {
     serve(true);
     await open("/partnerships?partner=travel");
     await formShown();
-    fill({ name: "Test", email: "p@visitor.example", company: "Example Travel", message: "Hello" });
+    fill({ ...PERSON, company: "Example Travel", message: "Hello" });
     submit();
-    expect(await screen.findByText(/Your message has been sent/)).toBeTruthy();
-    const [path, init] = post.mock.calls[0];
-    expect(path).toBe("/api/enquiry");
-    expect(JSON.parse(init.body)).toMatchObject({ kind: "partner", fields: { partnerType: "Travel Business", company: "Example Travel" } });
-    expect(JSON.parse(init.body).submittedAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+    expect(await screen.findByText(RECEIVED)).toBeTruthy();
+    expect(post.mock.calls[0][0]).toBe("/api/enquiry");
+    expect(sentBody()).toMatchObject({ kind: "partner", fields: { partnerType: "Travel Business", company: "Example Travel" } });
+    expect(sentBody().submittedAt).toMatch(/^\d{4}-\d\d-\d\dT/);
   });
   it("mentions the confirmation email only when it was accepted, and moves to the result", async () => {
     serve(true);
@@ -287,33 +426,49 @@ describe("enquiry forms", () => {
       fill(VALID);
       post.mockImplementationOnce(async () => json({ accepted: true, confirmation }));
       submit();
-      const result = (await screen.findByText(/Your message has been sent/)).closest("[role=status]");
-      expect(/confirmation to that address/.test(result.textContent)).toBe(confirmation);
+      const result = (await screen.findByText(RECEIVED)).closest("[role=status]");
+      expect(/confirmation to your email address/.test(result.textContent)).toBe(confirmation);
+      expect(result.textContent).not.toMatch(/within|hours|minutes|soon|shortly/i);
       expect(document.activeElement).toBe(result);
       cleanup();
     }
   });
   it.each([
-    ["the form is switched off meanwhile", 503, "ENQUIRY_UNAVAILABLE", /was not sent, because our enquiry form is temporarily unavailable/],
-    ["there were too many messages", 429, "RATE_LIMITED", /several messages in a short time/], ["the email service refuses", 502, "ENQUIRY_NOT_SENT", /could not confirm/],
-  ])("keeps everything typed when %s", async (_name, status, code, text) => {
+    ["the form is switched off meanwhile", 503, { code: "ENQUIRY_UNAVAILABLE" }, /was not sent, because our enquiry form is temporarily unavailable/],
+    ["there were too many messages", 429, { code: "RATE_LIMITED" }, /several enquiries in a short time/], ["the email service refuses", 502, { code: "ENQUIRY_NOT_SENT" }, FAILED],
+    ["the server refuses the rental", 400, { code: "INVALID_ENQUIRY", details: { fields: { home: "invalid" } } }, /no longer listed/],
+  ])("keeps everything entered when %s", async (_name, status, error, text) => {
     serve(true);
     await open("/contact");
     await formShown();
     fill(VALID);
-    post.mockImplementation(async () => json({ error: { code } }, status));
+    const before = Object.fromEntries(["email", "firstName", "lastName", "phone", "date", "time", "home", "message"].map((name) => [name, field(name).value]));
+    post.mockImplementation(async () => json({ error }, status));
     submit();
     expect(await screen.findByText(text)).toBeTruthy();
-    for (const [name, value] of Object.entries(VALID)) expect(document.querySelector(`form [name="${name}"]`).value).toBe(value);
-    expect(document.body.textContent).not.toMatch(/has been sent/);
+    for (const [name, value] of Object.entries(before)) {
+      expect(value, name).toBeTruthy();
+      expect(field(name).value).toBe(value);
+    }
+    expect(field("consent").checked).toBe(true);
+    expect(document.body.textContent).not.toMatch(RECEIVED);
   });
   it.each([
-    ["/contact?topic=stay", "topic", "Booking a Stay"], ["/contact?topic=%3Cb%3E&home=1", "topic", ""], ["/contact?topic=toString", "topic", ""], ["/partnerships?partner=agency", "partnerType", "Real Estate Agency"],
+    ["/contact?topic=stay", "topic", "Booking a Stay"], ["/contact?topic=reservation", "topic", "Existing Reservation"], ["/contact?topic=offers", "topic", "Special Offers and Longer Stays"],
+    ["/contact?topic=general", "home", "general"], ["/contact?topic=stay&home=848600", "home", "848600"], ["/contact?home=1", "home", ""],
+    ["/contact?topic=%3Cb%3E&home=1", "topic", ""], ["/contact?topic=toString", "topic", ""], ["/partnerships?partner=agency", "partnerType", "Real Estate Agency"],
   ])("%s starts with the right choice", async (path, name, value) => {
-    serve(true);
+    serve(true, HOMES);
     await open(path);
     await formShown();
-    expect(document.querySelector(`form [name="${name}"]`).value).toBe(value);
+    await waitFor(() => expect(field(name).value).toBe(value));
+  });
+  it("leads from the homepage, an offer and the FAQ to the right form", async () => {
+    for (const [path, name, href] of [["/", "send us an enquiry", "/contact#enquiry"], ["/special-offers", "Ask about a longer stay", "/contact?topic=offers#enquiry"], ["/contact", "I already have a reservation", "/contact?topic=reservation#enquiry"]]) {
+      await open(path);
+      expect((await screen.findByRole("link", { name })).getAttribute("href")).toBe(href);
+      cleanup();
+    }
   });
   it("starts with the service that the owner was reading about", async () => {
     serve(true);
@@ -336,7 +491,7 @@ describe("enquiry forms", () => {
     fill(VALID);
     submit();
     submit();
-    expect(await screen.findByText(/Your message has been sent/)).toBeTruthy();
+    expect(await screen.findByText(RECEIVED)).toBeTruthy();
     expect(post).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,5 @@
+import { contactLink } from "./enquiryLinks";
+
 /**
  * Guest FAQ. Rules for this file:
  *
@@ -16,6 +18,8 @@ export const SECURITY_MESSAGE =
   "Any security, damage-protection or card-authorisation requirements applicable to your reservation will be communicated through the booking process and applicable reservation agreement. Please review these terms before completing your booking.";
 
 const CONTACT = { to: "/contact", label: "Contact our team" };
+/** For guests who have already booked: the form starts with "Existing Reservation". */
+const MY_STAY = { to: contactLink("reservation"), label: "Ask about your reservation" };
 const TERMS = { to: "/booking-terms", label: "About booking terms" };
 const HOMES = { to: "/#property", label: "See all holiday homes" };
 const homeLinks = (properties) => (properties.length ? properties.map((p) => ({ to: getPropertyRoutePath(p), label: publicTitle(p) })) : [HOMES]);
@@ -44,7 +48,7 @@ export const FAQ_CATEGORIES = [
       { id: "check-availability", q: "How do I check availability?", a: { text: "Each home has its own live calendar on its page. It shows which dates are free and which dates can be used for arrival.", links: [HOMES] } },
       { id: "booking-price", q: "How do I receive my booking price?", a: { text: "Choose your dates and guests on the property page and select “Check price”. You see the current total for exactly that stay, with the charges listed. Prices can change until you complete your booking." } },
       { id: "confirmation", q: "Where is my reservation confirmed?", a: { text: "Lodgify confirms your reservation after you complete the checkout there. Choosing dates, checking a price or opening the checkout does not reserve anything." } },
-      { id: "modify", q: "Can I modify my reservation?", a: { text: `Changes depend on the terms of your reservation and on availability. ${SEE_BOOKING_TERMS} Our team can tell you what is possible.`, links: [TERMS, CONTACT] } },
+      { id: "modify", q: "Can I modify my reservation?", a: { text: `Changes depend on the terms of your reservation and on availability. ${SEE_BOOKING_TERMS} Our team can tell you what is possible.`, links: [TERMS, MY_STAY] } },
       { id: "booking-help", q: "Who should I contact for booking assistance?", a: { text: "Our team is happy to help before, during and after your booking.", links: [CONTACT] } },
     ],
   },
@@ -82,7 +86,7 @@ export const FAQ_CATEGORIES = [
       { id: "payments", q: "How are payments handled?", a: { text: "You pay on Lodgify’s checkout page, not on this website. The checkout shows what is due for your reservation, and when, before you complete it." } },
       { id: "methods", q: "What payment methods are accepted?", a: { text: "The checkout page shows the payment methods available for your reservation." } },
       { id: "cancellation", q: "What is the cancellation policy?", a: { text: `The cancellation terms that apply to your stay are shown during the booking. ${SEE_BOOKING_TERMS}`, links: [TERMS] } },
-      { id: "refunds", q: "Are refunds available?", a: { text: "That depends on the cancellation terms of your reservation. Please read them before you complete your booking.", links: [TERMS, CONTACT] } },
+      { id: "refunds", q: "Are refunds available?", a: { text: "That depends on the cancellation terms of your reservation. Please read them before you complete your booking.", links: [TERMS, MY_STAY] } },
       { id: "charges", q: "Are there additional charges?", a: { text: "The price check lists the charges that are part of your total, such as cleaning and local taxes. The house rules on each property page mention charges for extra services or lost items.", links: [HOMES, { to: "/security-deposit", label: "About security deposits" }] } },
     ],
   },
@@ -90,7 +94,7 @@ export const FAQ_CATEGORIES = [
     id: "stay", title: "During the Stay", icon: "support_agent",
     questions: [
       { id: "assistance", q: "Who do I contact if I need assistance?", a: { text: "Use the contact details in your arrival message, or contact our team.", links: [CONTACT] } },
-      { id: "damage", q: "What should I do if something is damaged?", a: { text: "Tell our team as soon as you notice it, and send a photo if you can. We will explain the next step for your reservation.", links: [CONTACT] } },
+      { id: "damage", q: "What should I do if something is damaged?", a: { text: "Tell our team as soon as you notice it, and send a photo if you can. We will explain the next step for your reservation.", links: [MY_STAY] } },
       { id: "maintenance", q: "What happens if I need maintenance assistance?", a: { text: "Report the problem to our team and describe where it is. We will tell you how it will be handled.", links: [CONTACT] } },
       { id: "rules", q: "What are the house rules?", a: (properties) => ({ text: "Each home has its own house rules. You find them on the property page. Please read them before you book.", links: homeLinks(properties) }) },
     ],

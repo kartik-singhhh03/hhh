@@ -2,17 +2,27 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import BusinessPage, { CheckList, OwnerInvitation, Section } from "../components/BusinessPage";
 import { OWNER_COSTS } from "../content/ownerContent";
-import { DAYS_PER_MONTH, estimate, readNumber } from "../lib/estimate";
+import { DAYS_PER_MONTH, estimate, numberProblem, readNumber } from "../lib/estimate";
 
 const aed = (amount) => (amount === null ? "–" : `${amount < 0 ? "−" : ""}AED ${Math.abs(Math.round(amount)).toLocaleString("en-US")}`);
 
+const FIELDS = [
+  { name: "rate", max: 1_000_000, label: "Average nightly rate (AED)" },
+  { name: "occupancy", max: 100, label: "Nights booked, as a percentage of the month" },
+  { name: "fee", max: 100, label: "Management fee you have agreed, as a percentage of revenue" },
+  { name: "costs", max: 100_000_000, label: "All your other monthly costs (AED)" },
+];
+
 export default function RoiCalculator() {
   const [input, setInput] = useState({ rate: "", occupancy: "", fee: "", costs: "" });
-  const set = (name) => (event) => setInput((previous) => ({ ...previous, [name]: event.target.value }));
-  const { revenue, yearlyRevenue, fee, result, yearlyResult } = estimate({
-    rate: readNumber(input.rate, 1_000_000), occupancy: readNumber(input.occupancy, 100),
-    feePercent: readNumber(input.fee, 100), costs: readNumber(input.costs, 100_000_000),
-  });
+  const [unreadable, setUnreadable] = useState({});
+  const set = (name) => ({ target: { value, validity } }) => {
+    setInput((previous) => ({ ...previous, [name]: value }));
+    // The browser gives an empty value for text such as "1-2", and says so here.
+    setUnreadable((previous) => ({ ...previous, [name]: validity?.badInput === true }));
+  };
+  const figure = Object.fromEntries(FIELDS.map(({ name, max }) => [name, readNumber(input[name], max)]));
+  const { revenue, yearlyRevenue, fee, result, yearlyResult } = estimate({ rate: figure.rate, occupancy: figure.occupancy, feePercent: figure.fee, costs: figure.costs });
 
   return (
     <BusinessPage
@@ -22,10 +32,21 @@ export default function RoiCalculator() {
       <Section id="estimator" title="Enter Your Own Figures" intro="We do not suggest a rate or an occupancy, because results differ from property to property.">
         <div className="estimate">
           <div>
-            <label>Average nightly rate (AED)<input type="number" inputMode="decimal" min="0" value={input.rate} onChange={set("rate")} /></label>
-            <label>Nights booked, as a percentage of the month<input type="number" inputMode="decimal" min="0" max="100" value={input.occupancy} onChange={set("occupancy")} /></label>
-            <label>Management fee, as a percentage of revenue<input type="number" inputMode="decimal" min="0" max="100" value={input.fee} onChange={set("fee")} /></label>
-            <label>All your other monthly costs (AED)<input type="number" inputMode="decimal" min="0" value={input.costs} onChange={set("costs")} aria-describedby="cost-hint" /></label>
+            {FIELDS.map(({ name, max, label }) => {
+              const problem = numberProblem(input[name], max, { unreadable: unreadable[name] });
+              return (
+                <div className="estimate-field" key={name}>
+                  <label>
+                    {label}
+                    <input
+                      type="number" inputMode="decimal" min="0" max={max} step="any" value={input[name]} onChange={set(name)} aria-invalid={problem ? true : undefined}
+                      aria-describedby={[problem && `${name}-problem`, name === "costs" && "cost-hint"].filter(Boolean).join(" ") || undefined}
+                    />
+                  </label>
+                  {problem ? <p className="estimate-problem" id={`${name}-problem`} role="alert">{problem}</p> : null}
+                </div>
+              );
+            })}
             <p id="cost-hint">Include every other cost from the list below. Use the fee that you have agreed for your property.</p>
           </div>
           <output aria-live="polite">

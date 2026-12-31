@@ -70,7 +70,7 @@ export function FeeNotice() {
 
 export function OwnerEnquiry() {
   return (
-    <Section id="enquiry" title="Discuss Your Property" intro="Tell us a little about your property. Only your name and email are needed; everything else helps us prepare." soft>
+    <Section id="enquiry" title="Discuss Your Property" intro="Tell us how to reach you, and a little about your property. The property details are optional, but they help us prepare." soft>
       <div className="enquiry-panel"><EnquiryForm kind="owner" /></div>
     </Section>
   );
