@@ -1,3 +1,5 @@
+import { DESTINATION_PHOTOS } from "./destinationPhotos.js";
+
 /**
  * Text of the other guest pages. Nothing here may state an amount, a deadline, a
  * discount or a refund promise until the owner has approved it.
@@ -37,31 +39,30 @@ export const PRE_ARRIVAL = [
  * Real places, checked on 28 and 31 December 2026 with Ras Al Khaimah's official
  * tourism site (visitrasalkhaimah.com). No distances, times, prices or opening hours.
  *
- * - `url`: the place's own page on that site. Only addresses found there are used.
- * - `photo`: a real photo of exactly this place, a key of content/destinationPhotos.js.
- *   Where no licensed photo exists, the place is shown without one.
+ * `url`: a page of that site about the place. Only addresses found there are used.
+ * `scene`: another drawing than that of its theme.
+ * `photo`: the company's own photo of this place. All others are shown as a drawn card.
  */
-export const OFFICIAL_GUIDE_URL = "https://visitrasalkhaimah.com/";
-const guide = (path) => `${OFFICIAL_GUIDE_URL}${path}/`;
+const guide = (path) => `https://visitrasalkhaimah.com/${path}/`;
 
 export const EXPLORE_RAK = [
   { id: "beaches", label: "Beach", title: "Beaches and waterfront", text: "Calm water, pale sand, and a coastline that changes from resort islands to quiet lagoons.", places: [
-    { name: "Mina Al Arab", text: "A waterfront community with sandy beaches and protected coastal wetlands. Hayat Island is part of it.", photo: "minaAlArab", url: guide("location/place/mina-al-arab") },
-    { name: "Al Marjan Island", text: "A group of man-made islands known for beaches and resorts.", photo: "marjanBay" },
-    { name: "Flamingo Beach", text: "Named after the flamingos that visit the mangroves nearby.", url: guide("discover/attractions/flamingo-beach") },
+    { name: "Mina Al Arab", text: "A waterfront community with sandy beaches and protected coastal wetlands. Hayat Island is part of it.", url: guide("location/place/mina-al-arab"), photo: DESTINATION_PHOTOS.minaAlArab },
+    { name: "Al Marjan Island", text: "A group of man-made islands known for beaches and resorts.", url: guide("blog/the-4-best-beaches-in-ras-al-khaimah"), photo: DESTINATION_PHOTOS.marjanIsland },
+    { name: "Flamingo Beach", icon: "beach_access", text: "Named after the flamingos that visit the mangroves nearby.", url: guide("discover/attractions/flamingo-beach") },
   ] },
   { id: "nature", label: "Nature", title: "Nature and mountains", text: "From the ridges of the Hajar range down to still water at the edge of the Gulf.", places: [
-    { name: "Jebel Jais", text: "A mountain in the Hajar range with viewing decks. Many visitors come for sunset.", photo: "jebelJais", url: guide("location/place/jebel-jais") },
-    { name: "Mangroves of Mina Al Arab", text: "Shallow coastal waters that are home to birdlife.", photo: "mangroves", url: guide("location/place/mina-al-arab") },
+    { name: "Jebel Jais", icon: "landscape", text: "A mountain in the Hajar range with viewing decks. Many visitors come for sunset.", url: guide("location/place/jebel-jais") },
+    { name: "Mangroves of Mina Al Arab", icon: "waves", scene: "beaches", text: "Shallow coastal waters that are home to birdlife.", url: guide("location/place/mina-al-arab") },
   ] },
   { id: "culture", label: "Culture", title: "Culture and history", text: "Forts, a museum and an old coastal village tell the story of the emirate.", places: [
-    { name: "Dhayah Fort", text: "A restored hilltop fort from the emirate’s past.", photo: "dhayahFort", url: guide("discover/attractions/dhayah-fort") },
-    { name: "National Museum of Ras Al Khaimah", text: "Archaeology and local history, inside a fort that was once a home of the ruling family.", photo: "museum", url: guide("discover/attractions/national-museum-of-ras-al-khaimah") },
-    { name: "Al Jazeera Al Hamra", text: "A traditional neighbourhood that shows how people lived here in the past.", photo: "jazeera", url: guide("discover/attractions/al-jazeera-al-hamra") },
+    { name: "Dhayah Fort", icon: "shield", text: "A restored hilltop fort from the emirate’s past.", url: guide("discover/attractions/dhayah-fort") },
+    { name: "National Museum of Ras Al Khaimah", icon: "account_balance", text: "Archaeology and local history, inside a fort that was once a home of the ruling family.", url: guide("discover/attractions/national-museum-of-ras-al-khaimah") },
+    { name: "Al Jazeera Al Hamra", icon: "home_work", text: "A traditional neighbourhood that shows how people lived here in the past.", url: guide("discover/attractions/al-jazeera-al-hamra") },
   ] },
-  { id: "family", label: "Shopping and dining", title: "Family days, shopping and dining", text: "For an easy afternoon indoors, or an evening by the water.", photo: "alHamra", places: [
-    { name: "Al Hamra Mall", text: "Shops, a food court and entertainment in Al Hamra Village.", url: guide("discover/shopping/al-hamra-mall") },
-    { name: "Manar Mall", text: "A waterfront mall in the centre of the city.", url: guide("discover/shopping/manar-mall") },
-    { name: "Al Hamra Marina", text: "A meeting place for sailing and water sports.", url: guide("location/place/al-hamra") },
+  { id: "family", label: "Shopping and dining", title: "Family days, shopping and dining", text: "For an easy afternoon indoors, or an evening by the water.", places: [
+    { name: "Al Hamra Mall", icon: "family_restroom", text: "Shops, a food court and entertainment in Al Hamra Village.", url: guide("discover/shopping/al-hamra-mall") },
+    { name: "Manar Mall", icon: "apartment", text: "A waterfront mall in the centre of the city.", url: guide("discover/shopping/manar-mall") },
+    { name: "Al Hamra Marina", icon: "waves", scene: "beaches", text: "A meeting place for sailing and water sports.", url: guide("location/place/al-hamra") },
   ] },
 ];

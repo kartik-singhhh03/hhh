@@ -49,7 +49,7 @@ Server-side only, in `.env.local` or in Vercel. Never with a `VITE_` prefix.
 | [CLIENT_REQUIREMENTS_TRACEABILITY.md](docs/CLIENT_REQUIREMENTS_TRACEABILITY.md) | Every requirement, its status and proof |
 | [END_TO_END_BUSINESS_FLOW_AUDIT.md](docs/END_TO_END_BUSINESS_FLOW_AUDIT.md) | What works from start to end, how it was checked, what blocks the launch |
 | [PRODUCTION_CREDENTIALS_CHECKLIST.md](docs/PRODUCTION_CREDENTIALS_CHECKLIST.md) | Accounts, keys and access that are missing |
-| [IMAGE_SOURCES.md](docs/IMAGE_SOURCES.md) | Sources and licences of the destination photos, icon and flags |
+| [IMAGE_SOURCES.md](docs/IMAGE_SOURCES.md) | Sources of the destination photos, icon and flags |
 | [PENDING_CLIENT_APPROVALS.md](docs/PENDING_CLIENT_APPROVALS.md) | What the client still has to supply or approve |
 | [PRODUCTION.md](docs/PRODUCTION.md) | New GitHub and Vercel accounts, domain, firewall, monitoring |
 | [LODGIFY_INTEGRATION.md](docs/LODGIFY_INTEGRATION.md) | How Lodgify is connected |

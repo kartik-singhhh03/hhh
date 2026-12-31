@@ -10,6 +10,21 @@ export const WITHHELD_ASSETS = [
   "image-1.webp", "image-2.webp", "image-5.webp", // the building's name is readable on a sign
   "dara-img.webp", // photo of the founder: approval pending
   "hero.webp", "hero-800.webp", // an unidentified resort, not one of our homes
+  // photos whose licence asks for a credit on the page: not wanted
+  "rak-al-hamra-1280.webp",
+  "rak-al-hamra-640.webp",
+  "rak-al-jazeera-al-hamra-1200.webp",
+  "rak-al-jazeera-al-hamra-640.webp",
+  "rak-dhayah-fort-1280.webp",
+  "rak-dhayah-fort-720.webp",
+  "rak-jebel-jais-1500.webp",
+  "rak-jebel-jais-720.webp",
+  "rak-mangroves-1280.webp",
+  "rak-mangroves-640.webp",
+  "rak-marjan-sea-1920.webp",
+  "rak-marjan-sea-960.webp",
+  "rak-national-museum-1280.webp",
+  "rak-national-museum-640.webp",
 ];
 
 export function withheldAssets() {

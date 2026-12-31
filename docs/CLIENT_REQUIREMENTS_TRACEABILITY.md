@@ -82,7 +82,7 @@ as prices.
 | D5 | Cancellation and refund policy | `/cancellation-policy` | BLOCKED | Tests: unpublished, not linked | Approved policy |
 | D6 | Security deposit | `/security-deposit` | BLOCKED | Tests: no amount | Approved policy |
 | D7 | Information before arrival | `/guest-faq` | COMPLETE | Tests | – |
-| D8 | Explore Ras Al Khaimah: editorial page with real photos, categories, official links, no invented times or prices | `/explore-rak`, `IMAGE_SOURCES.md` | COMPLETE | Tests; browser at nine widths | Four places have no licensed photo and are shown as text |
+| D8 | Explore Ras Al Khaimah: animated cards that link to the official tourism website, own photos only, no invented times or prices | `/explore-rak` | COMPLETE | Tests; browser | – |
 | D9 | Special offers and monthly stays, no fixed discount, no private code | `/special-offers` | COMPLETE | Tests | – |
 | D10 | Photo gallery | `/gallery` | COMPLETE | Tests; browser | – |
 

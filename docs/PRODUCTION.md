@@ -102,8 +102,8 @@ photo, two show an unidentified resort. Git ignores them too. The originals stay
 developer's own folder and do not reach a new repository. A picture with the same name can stay in a browser for a day. Use a
 new name when it must change at once.
 
-The destination photos (`rak-*.webp`) have a licence that asks for credits. They are on
-`/explore-rak` and in `IMAGE_SOURCES.md`. Keep both while the photos are used.
+Seven photos from Wikimedia Commons (`rak-*.webp`) are withheld in the same way, because their
+licence asks for a visible credit.
 
 ## Browser icon
 

@@ -87,7 +87,7 @@ One form with three versions, one endpoint, one place that sends email.
 - Accessibility (axe, 390 and 1440 pixels, and with every list of the form open): no findings.
 - Phone, WhatsApp and email links use the confirmed values. WhatsApp itself was not opened.
 - An unknown address shows "page not found" and tells search engines not to list it. The status code is 200, because the site is one application. This is harmless, but not ideal.
-- "Explore location" links were taken from the official tourism website. Al Marjan Island has no page of its own there, so it has no link.
+- "Explore location" links were taken from the official tourism website. Al Marjan Island has no page of its own there, so its card opens the page about the best beaches.
 
 ## 5. Security review
 

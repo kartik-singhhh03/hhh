@@ -4,7 +4,6 @@ import { cleanup, configure, fireEvent, render, screen, waitFor, within } from "
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App.jsx";
-import { DESTINATION_PHOTOS } from "../src/content/destinationPhotos.js";
 import { EXPLORE_RAK } from "../src/content/guestPages.js";
 import { formatPhone, getApprovedBusinessValue } from "../src/config/business.js";
 import { FAQ_CATEGORIES } from "../src/content/guestFaq.js";
@@ -367,36 +366,22 @@ it("keeps every picture that the guest pages use", () => {
 
 describe("the destination guide", () => {
   const places = EXPLORE_RAK.flatMap((theme) => theme.places);
-  it("has every photo in the site, in sizes for small and large screens", () => {
-    for (const { src, srcSet = "", alt, width, height } of Object.values(DESTINATION_PHOTOS)) {
-      for (const path of [src, ...srcSet.split(", ").filter(Boolean).map((entry) => entry.split(" ")[0])]) expect(existsSync(`public${path}`), path).toBe(true);
-      expect(alt.length).toBeGreaterThan(20);
-      expect(width > 0 && height > 0).toBe(true);
-    }
-    for (const { photo } of [...EXPLORE_RAK, ...places]) if (photo) expect(DESTINATION_PHOTOS[photo], photo).toBeTruthy();
-  });
-  it("credits every licensed photo with its author, source and licence, on the page and in the records", async () => {
+  it("uses only the company's own photos, so it needs no credits", async () => {
     await open("/explore-rak");
-    const credits = document.querySelector(".rak-credits");
-    const records = readFileSync("docs/IMAGE_SOURCES.md", "utf8");
-    const licensed = Object.values(DESTINATION_PHOTOS).filter(({ src }) => src.startsWith("/rak-"));
-    expect(licensed.length).toBe(7);
-    for (const { src, credit } of licensed) {
-      expect(credits.textContent).toContain(credit.author);
-      expect(credits.querySelector(`a[href="${credit.source}"]`), src).toBeTruthy();
-      expect(credits.querySelector(`a[href="${credit.licence.url}"][rel~="license"]`)).toBeTruthy();
-      expect(records).toContain(src.replace(/-\d+\.webp$/, "").slice(1));
-      expect(records).toContain(credit.author);
-    }
+    for (const { photo } of places) if (photo) expect(existsSync(`public${photo.src}`), photo.src).toBe(true);
+    const page = document.querySelector("main");
+    expect(page.innerHTML).not.toMatch(/\/rak-|wikimedia|creativecommons/i);
+    expect(page.textContent).not.toMatch(/credits|plan your visit/i);
+    for (const { photo, icon } of places) expect(Boolean(photo) || Boolean(icon)).toBe(true);
   });
   it("shows every place, loads its photos late, and links only to the official guide", async () => {
     await open("/explore-rak");
     for (const { name } of places) expect(screen.getByRole("heading", { name, level: 3 })).toBeTruthy();
     const photos = [...document.querySelectorAll(".rak-page img")];
-    expect(photos[0].getAttribute("loading")).toBe("eager");
     for (const image of photos.slice(1)) expect(image.getAttribute("loading")).toBe("lazy");
+    expect(document.querySelectorAll(".place a")).toHaveLength(places.length);
     for (const link of document.querySelectorAll(".place a")) {
-      expect(link.href).toMatch(/^https:\/\/visitrasalkhaimah\.com\/[a-z/-]+\/$/);
+      expect(link.href).toMatch(/^https:\/\/visitrasalkhaimah\.com\/[a-z\d/-]+\/$/);
       expect([link.target, link.rel]).toEqual(["_blank", "noopener noreferrer"]);
     }
     expect(document.querySelector("main").textContent).not.toMatch(/\d+\s?(?:km|minutes|metres)|\bopen (?:daily|from)|\d:\d\d/i);

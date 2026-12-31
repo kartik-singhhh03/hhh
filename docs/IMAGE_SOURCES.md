@@ -2,32 +2,18 @@
 
 Checked on 31 December 2026.
 
-## Destination photos from Wikimedia Commons
+## Destination guide
 
-Used on `/explore-rak`. Each photo was looked at, and shows the place that is named beside it. The licences allow commercial use if the author, the licence, a link to both and a note about changes are given. The section "Photo Credits" at the end of the page does this. The data is in `src/content/destinationPhotos.js`, and a test fails when a credit is missing.
+`/explore-rak` uses only photos that the project already had, and drawings made for this website
+(`src/components/Scene.jsx`). Nothing on the page needs a credit.
 
-| Files in `public/` | Shows | Author | Licence | Source |
-|---|---|---|---|---|
-| `rak-marjan-sea-*.webp` | Al Marjan Island | Tashmetova808 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Sea_view,_Marjan_island,_Ras_al_Khaimah,_UAE.jpg) |
-| `rak-jebel-jais-*.webp` | Jebel Jais | Tashmetova808 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mountain_view_during_sunset,_Jebel_Jais,_Ras_al_Khaimah,_UAE.jpg) |
-| `rak-mangroves-*.webp` | Mangroves at Khor Al Muzahmi, beside Mina Al Arab | OuterspaceSNM | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Khor_Al_Muzahmi_-_11_-_25_43_43_N_55_51_52_E.jpg) |
-| `rak-dhayah-fort-*.webp` | Dhayah Fort | Ansari M Joshi | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dahyah_Fort_Sunset.jpg) |
-| `rak-national-museum-*.webp` | National Museum of Ras Al Khaimah | Rankin73 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:The_National_Museum_of_Ras_Al_Khaimah.jpg) |
-| `rak-al-jazeera-al-hamra-*.webp` | Al Jazeera Al Hamra | Karachun | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Al_Jazirah_Al_Hamra_2026-01.jpg) |
-| `rak-al-hamra-*.webp` | Al Hamra Village | Bob McCaffrey | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Al_Hamra_Village_Ras_Al_Khaimah.jpg) |
-
-- **Changes:** cropped, resized and saved as WebP. Colours were not changed. "BY-SA" means that these edited versions stay under the same licence.
-- **How they were obtained:** from the preview sizes that Commons shows in a browser, not from the full-size originals. The originals can replace them later under the same file names.
-- **Licences were read from each file's data on Commons.** The owner may prefer own or commissioned photos. Then replace the entry in `destinationPhotos.js`, and remove its `credit`.
-- The title of the Al Hamra photo says "Al Hamra Village", while its description mentions Mina Al Arab. The golf course and lagoon belong to Al Hamra, so the page uses the title.
-
-## Places without a photo
-
-No photo with a suitable licence was found for **Flamingo Beach, Al Hamra Mall, Manar Mall and Al Hamra Marina**. The page shows them as text. It does not use a picture of another place. (Commons has one file for Manar Mall. It shows a shop stand with recognisable people, so it is not used.)
+An earlier version used seven photos from Wikimedia Commons (`rak-*.webp`). Their licence (CC
+BY-SA) asks for a visible credit, which the owner does not want. They are no longer in Git or in
+the build. **Do not use them again without the credits.** The authors are in the Git history of this file.
 
 ## Photos that the project already had
 
-`beach_hayat.jpeg` (Hayat Island, Mina Al Arab) and `pacific-apt-15.webp` (Al Marjan Island) came with the project. **The client should confirm that the company may use them**, as for all other property photos.
+`beach_hayat.jpeg` (Hayat Island, Mina Al Arab), `pacific-apt-10.webp` and `pacific-apt-15.webp` (Al Marjan Island) came with the project. **The client should confirm that the company may use them**, as for all other property photos.
 
 ## Browser icon
 

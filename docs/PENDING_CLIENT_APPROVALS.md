@@ -24,7 +24,7 @@ in writing. "Blocks" says what cannot go live without the answer.
 | 17 | **Areas** where the company offers its services, beyond Ras Al Khaimah in general | "Ras Al Khaimah" | No | `serviceAreas` in `business.js` |
 | 18 | **Promotions**: may long-stay discounts be advertised with a percentage? | Discounts appear only in a live price | No | – |
 | 19 | **Accounts**: who owns GitHub, Vercel, Resend and the domain, and who pays for the plans | – | Launch | `PRODUCTION.md` |
-| 20 | **Destination photos**: Wikimedia Commons photos with credits are used on Explore RAK. Fine, or does the company have its own? | Seven credited photos, four places without one | No | `IMAGE_SOURCES.md` |
+| 20 | **Destination photos**, if wanted: own or bought photos of Jebel Jais, the forts, the museum and the malls | Drawn cards. Photos only of Mina Al Arab and Al Marjan Island | No | `src/content/guestPages.js` |
 | 21 | **Contact hours**: the form offers 09:00 AM to 08:00 PM. Does the team work then? | Offered as a wish, not as an appointment | Please confirm before launch | `lib/shared/contactTime.mjs` |
 
 ## Confirmed by the client on 31 December 2026
