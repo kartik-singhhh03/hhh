@@ -2,5 +2,5 @@
 .contact-page-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 88px); align-items: start; }
 .contact-page-details h2, .contact-page-form-wrap h2 { margin-bottom: 16px; font-size: clamp(1.4rem, 1.25rem + .7vw, 1.85rem); }
 .contact-page-details-desc { margin-top: 24px; font-size: var(--small); }
-.contact-page-form-wrap { padding: clamp(20px, 3.4vw, 44px); background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.contact-page-form-wrap { padding: clamp(20px, 3.4vw, 44px); background: var(--color-surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
 @media (max-width: 900px) { .contact-page-grid { grid-template-columns: minmax(0, 1fr); } }

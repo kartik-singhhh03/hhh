@@ -1,16 +1,16 @@
 /* Search by area, dates and guests: homepage and /search. */
-.search-form { display: grid; grid-template-columns: 1.5fr 1fr 1fr .7fr auto; gap: 14px; align-items: start; padding: clamp(16px, 1.8vw, 24px); background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.search-form { display: grid; grid-template-columns: 1.5fr 1fr 1fr .7fr auto; gap: 14px; align-items: start; padding: clamp(16px, 1.8vw, 24px); background: var(--color-surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 .search-field { min-width: 0; }
 .search-field label { display: block; margin-bottom: 6px; font-family: var(--font-ui); font-size: var(--small); font-weight: 600; line-height: 1.4; color: var(--text-dark); }
 .search-field :is(input, select), .search-sort select {
   width: 100%; min-width: 0; height: 50px; padding: 0 12px; font-family: var(--font-sans); font-size: 1rem; color: var(--text-dark);
-  background: var(--white); border: 1px solid var(--field-border); border-radius: var(--radius-sm);
+  background: var(--color-surface-raised); border: 1px solid var(--field-border); border-radius: var(--radius-sm);
 }
 .search-field input { appearance: none; -webkit-appearance: none; text-align: left; }
 .search-field input::-webkit-date-and-time-value { text-align: left; }
 .search-field :is(input, select):hover { border-color: var(--text-dark); }
-.search-field [aria-invalid="true"] { border: 2px solid #8a3c3c; }
-.search-problem { margin-top: 6px; font-size: var(--small); line-height: 1.4; color: #8a3c3c; }
+.search-field [aria-invalid="true"] { border: 2px solid var(--color-error); }
+.search-problem { margin-top: 6px; font-size: var(--small); line-height: 1.4; color: var(--color-error); }
 .search-form button { height: 50px; min-height: 0; padding-block: 0; margin-top: calc(var(--small) * 1.4 + 6px); padding-inline: 32px; }
 .property-section .search-form { margin-bottom: clamp(36px, 4.5vw, 64px); }
 
@@ -26,7 +26,7 @@
 
 /* ---------- Results ---------- */
 .search-page { padding-top: var(--nav-h); }
-.search-head { padding: clamp(28px, 4vw, 60px) 0 clamp(24px, 3vw, 40px); background: var(--sand-soft); }
+.search-head { padding: clamp(28px, 4vw, 60px) 0 0; }
 .search-head h1 { margin-bottom: 8px; font-family: var(--font-serif); font-size: var(--h2); font-weight: 400; line-height: 1.15; color: var(--text-dark); }
 .search-head p { max-width: 60ch; margin-bottom: 22px; color: var(--text-body); }
 .search-results { min-height: 50vh; padding: clamp(28px, 3.6vw, 52px) 0 clamp(56px, 7vw, 104px); }

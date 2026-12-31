@@ -1,8 +1,8 @@
 /* Commission Hero fee display */
 .fee-hero {
   background:
-    radial-gradient(circle at 12% 18%, rgba(144,203,220,.32), transparent 30%),
-    radial-gradient(circle at 88% 8%, rgba(244,233,215,.78), transparent 34%),
+    radial-gradient(circle at 12% 18%, rgb(var(--light-teal-rgb) / .32), transparent 30%),
+    radial-gradient(circle at 88% 8%, rgb(var(--beige-rgb) / .78), transparent 34%),
     linear-gradient(135deg, var(--sand-soft), var(--bg-soft));
   padding: 188px 0 108px;
   position: relative;
@@ -22,7 +22,7 @@
   font-family: var(--font-serif);
   font-size: 120px;
   font-weight: 700;
-  color: #1C3240;
+  color: var(--color-heading);
   line-height: 1;
 }
 .fee-pct {
@@ -87,7 +87,7 @@
 .included-card:hover::before { transform: scaleX(1); }
 .included-card-icon {
   width: 52px; height: 52px;
-  background: linear-gradient(135deg, rgba(144,203,220,.22), rgba(244,233,215,.38));
+  background: linear-gradient(135deg, rgb(var(--light-teal-rgb) / .22), rgb(var(--beige-rgb) / .38));
   border: 1px solid var(--border);
   border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
@@ -110,17 +110,17 @@
   border: 1px solid var(--border);
   border-radius: 20px;
   overflow-x: auto;
-  background: var(--white);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-md);
 }
 .comparison-row {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   min-width: 660px;
-  border-bottom: 1px solid rgba(144,203,220,.18);
+  border-bottom: 1px solid rgb(var(--light-teal-rgb) / .18);
 }
 .comparison-row:last-child { border-bottom: none; }
-.comparison-row.header { background: rgba(144,203,220,.14); }
+.comparison-row.header { background: rgb(var(--light-teal-rgb) / .14); }
 .comparison-cell {
   padding: 20px 24px;
   font-size: .88rem;
@@ -137,9 +137,9 @@
   text-transform: uppercase;
   color: var(--text-dark);
 }
-.comparison-cell.hhh-col { background: rgba(144,203,220,.12); color: var(--secondary); font-weight: 700; }
+.comparison-cell.hhh-col { background: rgb(var(--light-teal-rgb) / .12); color: var(--secondary); font-weight: 700; }
 .check-icon { color: var(--secondary); }
-.cross-icon { color: rgba(144,203,220,.35); }
+.cross-icon { color: rgb(var(--light-teal-rgb) / .35); }
 
 /* Value Props */
 .value-props-section { background: var(--bg-main); padding: 100px 0; }

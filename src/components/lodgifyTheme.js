@@ -33,9 +33,9 @@ function themeWidgetButtons(root) {
 
     if (!isBookingControl) return;
 
-    button.style.setProperty("background", "#90cbdc", "important");
-    button.style.setProperty("border-color", "#90cbdc", "important");
-    button.style.setProperty("color", "#1c3240", "important");
+    button.style.setProperty("background", "var(--color-action)", "important");
+    button.style.setProperty("border-color", "var(--color-action)", "important");
+    button.style.setProperty("color", "var(--color-on-action)", "important");
     button.style.setProperty("border-radius", "10px", "important");
     button.style.setProperty("font-weight", "700", "important");
   });

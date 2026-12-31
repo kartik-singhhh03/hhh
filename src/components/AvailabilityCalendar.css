@@ -4,7 +4,7 @@
 .calendar-nav button {
   width: 46px; height: 46px; pointer-events: auto; cursor: pointer;
   font-size: 1.5rem; line-height: 1; color: var(--text-dark);
-  background: var(--white); border: 1px solid var(--field-border); border-radius: 50%;
+  background: var(--color-surface-raised); border: 1px solid var(--field-border); border-radius: 50%;
 }
 .calendar-nav button:disabled { opacity: .4; cursor: default; }
 .calendar-months { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
@@ -16,15 +16,15 @@
   font-family: var(--font-sans); font-size: .95rem; color: var(--text-dark);
   background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
 }
-.calendar-day:focus-visible, .calendar-nav button:focus-visible { outline: 2px solid var(--text-dark); outline-offset: 1px; }
-.calendar-day--open { background: var(--white); border-color: var(--field-border); font-weight: 700; }
+.calendar-day:focus-visible, .calendar-nav button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.calendar-day--open { background: var(--color-surface-raised); border-color: var(--field-border); font-weight: 700; }
 .calendar-day--open { transition: background-color .2s ease, transform .25s var(--ease), box-shadow .25s ease; }
 .calendar-day--open:hover { background: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
 .calendar-day--restricted { color: var(--text-body); border: 1px dashed var(--border-hover); }
 .calendar-day--taken { color: var(--text-body); background: var(--luxury-dark); text-decoration: line-through; }
 .calendar-day--outside { color: var(--text-muted); font-weight: 400; }
 .calendar-day--stay { background: var(--primary); border-radius: 0; }
-.calendar-day--arrival, .calendar-day--departure { background: var(--text-dark); color: var(--white); font-weight: 700; }
+.calendar-day--arrival, .calendar-day--departure { background: var(--color-action); color: var(--color-on-action); font-weight: 700; }
 .calendar-day[aria-disabled="true"] { cursor: not-allowed; }
 .calendar-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 18px 0 0; padding: 0; list-style: none; font-size: var(--caption); color: var(--text-body); }
 .calendar-legend li { display: flex; align-items: center; gap: 8px; }
